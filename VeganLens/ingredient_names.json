@@ -665,6 +665,158 @@
    "it": "colla di pesce",
    "fr": "colle de poisson",
    "de": "Hausenblase"
+  },
+  "en:sugar": {
+   "es": "azúcar",
+   "en": "sugar",
+   "pt": "açúcar",
+   "it": "zucchero",
+   "fr": "sucre",
+   "de": "Zucker"
+  },
+  "en:cane-sugar": {
+   "es": "azúcar de caña",
+   "en": "cane sugar",
+   "pt": "açúcar de cana",
+   "it": "zucchero di canna",
+   "fr": "sucre de canne",
+   "de": "Rohrzucker"
+  },
+  "en:raw-cane-sugar": {
+   "es": "azúcar de caña sin refinar",
+   "en": "raw cane sugar",
+   "pt": "açúcar de cana não refinado",
+   "it": "zucchero di canna grezzo",
+   "fr": "sucre de canne brut",
+   "de": "Rohrohrzucker"
+  },
+  "en:brown-sugar": {
+   "es": "azúcar moreno",
+   "en": "brown sugar",
+   "pt": "açúcar mascavado",
+   "it": "zucchero bruno",
+   "fr": "sucre roux",
+   "de": "brauner Zucker"
+  },
+  "en:icing-sugar": {
+   "es": "azúcar glas",
+   "en": "icing sugar",
+   "pt": "açúcar em pó",
+   "it": "zucchero a velo",
+   "fr": "sucre glace",
+   "de": "Puderzucker"
+  },
+  "en:caramel": {
+   "es": "caramelo",
+   "en": "caramel",
+   "pt": "caramelo",
+   "it": "caramello",
+   "fr": "caramel",
+   "de": "Karamell"
+  },
+  "en:flavouring": {
+   "es": "aroma",
+   "en": "flavouring",
+   "pt": "aroma",
+   "it": "aroma",
+   "fr": "arôme",
+   "de": "Aroma"
+  },
+  "en:natural-flavouring": {
+   "es": "aroma natural",
+   "en": "natural flavouring",
+   "pt": "aroma natural",
+   "it": "aroma naturale",
+   "fr": "arôme naturel",
+   "de": "natürliches Aroma"
+  },
+  "en:vitamin-d": {
+   "es": "vitamina D",
+   "en": "vitamin D",
+   "pt": "vitamina D",
+   "it": "vitamina D",
+   "fr": "vitamine D",
+   "de": "Vitamin D"
+  },
+  "en:vitamin-d3": {
+   "es": "vitamina D3",
+   "en": "vitamin D3",
+   "pt": "vitamina D3",
+   "it": "vitamina D3",
+   "fr": "vitamine D3",
+   "de": "Vitamin D3"
+  },
+  "en:wine": {
+   "es": "vino",
+   "en": "wine",
+   "pt": "vinho",
+   "it": "vino",
+   "fr": "vin",
+   "de": "Wein"
+  },
+  "en:red-wine": {
+   "es": "vino tinto",
+   "en": "red wine",
+   "pt": "vinho tinto",
+   "it": "vino rosso",
+   "fr": "vin rouge",
+   "de": "Rotwein"
+  },
+  "en:white-wine": {
+   "es": "vino blanco",
+   "en": "white wine",
+   "pt": "vinho branco",
+   "it": "vino bianco",
+   "fr": "vin blanc",
+   "de": "Weißwein"
+  },
+  "en:beer": {
+   "es": "cerveza",
+   "en": "beer",
+   "pt": "cerveja",
+   "it": "birra",
+   "fr": "bière",
+   "de": "Bier"
+  },
+  "en:glycerol": {
+   "es": "glicerol",
+   "en": "glycerol",
+   "pt": "glicerol",
+   "it": "glicerolo",
+   "fr": "glycérol",
+   "de": "Glycerin"
+  },
+  "en:stearic-acid": {
+   "es": "ácido esteárico",
+   "en": "stearic acid",
+   "pt": "ácido esteárico",
+   "it": "acido stearico",
+   "fr": "acide stéarique",
+   "de": "Stearinsäure"
+  },
+  "en:emulsifier": {
+   "es": "emulgente",
+   "en": "emulsifier",
+   "pt": "emulsionante",
+   "it": "emulsionante",
+   "fr": "émulsifiant",
+   "de": "Emulgator"
+  },
+  "en:e471": {
+   "es": "mono- y diglicéridos de ácidos grasos",
+   "en": "mono- and diglycerides of fatty acids",
+   "pt": "mono e diglicéridos de ácidos gordos",
+   "it": "mono- e digliceridi degli acidi grassi",
+   "fr": "mono- et diglycérides d'acides gras",
+   "de": "Mono- und Diglyceride von Speisefettsäuren"
+  },
+  "en:fat": {
+   "es": "grasa",
+   "en": "fat",
+   "pt": "gordura",
+   "it": "grasso",
+   "fr": "matière grasse",
+   "de": "Fett"
   }
  }
 }
