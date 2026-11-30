@@ -8,6 +8,8 @@ version so that App Store Connect can provide notes in both languages.
 
 ## [Unreleased]
 
+## [2.0.4 (89)] - 2026-11-30
+
 ### Fixed
 - Verdict reason: doubtful ingredients such as sugar, flavourings, vitamin D, wine or glycerol are now shown in the app language instead of the language of the product label (for example "Sucre" on a French label).
 

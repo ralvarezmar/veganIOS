@@ -10,6 +10,8 @@ versión para que App Store Connect pueda ofrecer notas en los dos idiomas.
 
 ## [Sin publicar]
 
+## [2.0.4 (89)] - 2026-11-30
+
 ### Corregido
 - Motivo del veredicto: los ingredientes dudosos como el azúcar, los aromas, la vitamina D, el vino o el glicerol salen ahora en el idioma de la app y no en el de la etiqueta del producto (por ejemplo, "Sucre" en una etiqueta francesa).
 
