@@ -8,6 +8,9 @@ version so that App Store Connect can provide notes in both languages.
 
 ## [Unreleased]
 
+### Changed
+- Product page: the product photo is now shown large at the top of the page, next to the name, instead of further down below the buttons.
+
 ## [2.0.2 (87)] - 2026-11-27
 
 ### Fixed
