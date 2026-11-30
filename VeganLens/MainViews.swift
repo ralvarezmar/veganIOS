@@ -1164,31 +1164,6 @@ struct ResultView: View {
                             .buttonStyle(.bordered)
                         }
 
-                        if let imageURLString = product.imageUrl, let url = URL(string: imageURLString) {
-                            AsyncImage(url: url) { phase in
-                                switch phase {
-                                case .empty:
-                                    RoundedRectangle(cornerRadius: 24, style: .continuous)
-                                        .fill(.quaternary)
-                                        .overlay {
-                                            ProgressView()
-                                        }
-                                        .frame(maxWidth: .infinity)
-                                        .frame(height: 220)
-                                case .success(let image):
-                                    image
-                                        .resizable()
-                                        .scaledToFit()
-                                        .frame(maxWidth: .infinity)
-                                        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-                                case .failure:
-                                    EmptyView()
-                                @unknown default:
-                                    EmptyView()
-                                }
-                            }
-                        }
-
                         ScoresCard(
                             product: product,
                             onScoreTap: { selectedScoreInfo = $0 }
@@ -2205,6 +2180,31 @@ private struct ProductHeaderCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
+            if let imageURLString = product.imageUrl, let url = URL(string: imageURLString) {
+                AsyncImage(url: url) { phase in
+                    switch phase {
+                    case .empty:
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .fill(.quaternary)
+                            .overlay { ProgressView() }
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 220)
+                    case .success(let image):
+                        image
+                            .resizable()
+                            .scaledToFit()
+                            .frame(maxWidth: .infinity, maxHeight: 220)
+                            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            .accessibilityLabel(displayName)
+                    case .failure:
+                        EmptyView()
+                    @unknown default:
+                        EmptyView()
+                    }
+                }
+                .padding(.bottom, 4)
+            }
+
             Text(displayName)
                 .appFont(.title, weight: .bold)
                 .foregroundStyle(.primary)
