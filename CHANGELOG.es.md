@@ -10,6 +10,8 @@ versión para que App Store Connect pueda ofrecer notas en los dos idiomas.
 
 ## [Sin publicar]
 
+## [2.0.3 (88)] - 2026-11-30
+
 ### Cambiado
 - Ficha del producto: la foto del producto sale ahora en grande arriba de la ficha, junto al nombre, en lugar de más abajo, después de los botones.
 
