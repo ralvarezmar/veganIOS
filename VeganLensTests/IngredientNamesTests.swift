@@ -9,6 +9,7 @@ final class IngredientNamesTests: XCTestCase {
             localizedIngredientName(offId: "EN:Skimmed-Milk-Powder", fallback: "magermelkpoeder", languageCode: "fr"),
             "lait écrémé en poudre"
         )
+        XCTAssertEqual(localizedIngredientName(offId: "en:sugar", fallback: "Sucre", languageCode: "es"), "azúcar")
     }
 
     func testUnknownIdFallsBackToEnglishIdOrProductText() {
