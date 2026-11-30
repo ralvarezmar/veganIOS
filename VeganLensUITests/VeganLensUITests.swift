@@ -33,7 +33,7 @@ final class VeganLensUITests: XCTestCase {
         field.tap()
         field.typeText("ibuprofeno")
 
-        XCTAssertEqual(field.value as? String, "ibuprofeno", app.debugDescription)
+        XCTAssertTrue(waitForValue("ibuprofeno", in: field), "\(String(describing: field.value))")
     }
 
     func testFoodSearchFieldAcceptsTyping() {
@@ -46,7 +46,7 @@ final class VeganLensUITests: XCTestCase {
         field.tap()
         field.typeText("tofu")
 
-        XCTAssertEqual(field.value as? String, "tofu", app.debugDescription)
+        XCTAssertTrue(waitForValue("tofu", in: field), "\(String(describing: field.value))")
     }
 
     func testMedicineSearchFieldStaysVisibleWithKeyboardAndLargeText() {
@@ -68,7 +68,7 @@ final class VeganLensUITests: XCTestCase {
         XCTAssertTrue(field.isHittable, app.debugDescription)
         field.typeText("ibuprofeno")
 
-        XCTAssertEqual(field.value as? String, "ibuprofeno", app.debugDescription)
+        XCTAssertTrue(waitForValue("ibuprofeno", in: field), "\(String(describing: field.value))")
     }
 
     func testChoosingMedicinesFocusesSearchField() {
@@ -85,7 +85,7 @@ final class VeganLensUITests: XCTestCase {
         XCTAssertTrue(waitForKeyboardFocus(field), app.debugDescription)
         app.typeText("ibuprofeno")
 
-        XCTAssertEqual(field.value as? String, "ibuprofeno", app.debugDescription)
+        XCTAssertTrue(waitForValue("ibuprofeno", in: field), "\(String(describing: field.value))")
     }
 
     func testTappingSearchFieldPaddingFocusesIt() {
@@ -97,6 +97,12 @@ final class VeganLensUITests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: 5), app.debugDescription)
         field.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 0, dy: -8)).tap()
         XCTAssertTrue(waitForKeyboardFocus(field), app.debugDescription)
+    }
+
+    private func waitForValue(_ value: String, in element: XCUIElement, timeout: TimeInterval = 5) -> Bool {
+        let predicate = NSPredicate(format: "value == %@", value)
+        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: element)
+        return XCTWaiter.wait(for: [expectation], timeout: timeout) == .completed
     }
 
     private func waitForKeyboardFocus(_ element: XCUIElement, timeout: TimeInterval = 5) -> Bool {
