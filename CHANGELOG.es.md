@@ -10,6 +10,8 @@ versión para que App Store Connect pueda ofrecer notas en los dos idiomas.
 
 ## [Sin publicar]
 
+## [2.0.5 (90)] - 2026-12-01
+
 ### Cambiado
 - Recordatorio de B12: cada aviso muestra ahora un mensaje más divertido elegido al azar (por ejemplo, "¡Tu B12 te echa de menos! 💊") en lugar de "Es la hora de tu recordatorio", sin repetir el del aviso anterior.
 
