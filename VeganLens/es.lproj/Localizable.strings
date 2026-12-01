@@ -630,7 +630,12 @@
 "env_recycling_discard" = "tíralo a la basura";
 "env_recycling_reuse" = "reutilizable";
 "b12_reminder_title" = "Recordatorio de B12";
-"b12_reminder_notification" = "Es la hora de tu recordatorio.";
+"b12_reminder_message_1" = "¡Tu B12 te echa de menos! 💊";
+"b12_reminder_message_2" = "Un poquito de B12 y a comerte el día 🌞";
+"b12_reminder_message_3" = "Pastillita de B12 y a seguir conquistando el mundo 🌍";
+"b12_reminder_message_4" = "Tus neuronas te piden B12. ¡No las hagas esperar! 🧠";
+"b12_reminder_message_5" = "Momento B12: tu yo del futuro te lo agradecerá ✨";
+"b12_reminder_message_6" = "¿B12? ¡B12! 💚";
 "product_update_notification_title" = "Novedades del historial";
 "product_update_notification_single" = "%@ ya tiene información en Open Food Facts. Ábrelo para ver el veredicto.";
 "product_update_notification_multiple" = "%d productos de tu historial ya tienen información en Open Food Facts.";

@@ -88,6 +88,18 @@ func b12ReminderDates(
     return dates
 }
 
+let b12ReminderMessageKeys = (1...6).map { "b12_reminder_message_\($0)" }
+
+/// Random message index in `0..<count`, different from `previous` when there is more than one.
+func nextB12MessageIndex<G: RandomNumberGenerator>(previous: Int?, count: Int, using generator: inout G) -> Int {
+    guard count > 1 else { return 0 }
+    guard let previous, (0..<count).contains(previous) else {
+        return Int.random(in: 0..<count, using: &generator)
+    }
+    let candidate = Int.random(in: 0..<(count - 1), using: &generator)
+    return candidate >= previous ? candidate + 1 : candidate
+}
+
 enum B12ReminderScheduler {
     static func refreshIfEnabled() {
         guard UserDefaults.standard.bool(forKey: B12ReminderSettings.enabledKey) else {
@@ -120,10 +132,18 @@ enum B12ReminderScheduler {
         )
 
         let center = UNUserNotificationCenter.current()
+        var generator = SystemRandomNumberGenerator()
+        var messageIndex: Int?
         for (index, date) in dates.enumerated() {
+            let nextMessage = nextB12MessageIndex(
+                previous: messageIndex,
+                count: b12ReminderMessageKeys.count,
+                using: &generator
+            )
+            messageIndex = nextMessage
             let content = UNMutableNotificationContent()
             content.title = L("b12_reminder_title")
-            content.body = L("b12_reminder_notification")
+            content.body = L(b12ReminderMessageKeys[nextMessage])
             content.sound = .default
             let components = calendar.dateComponents(
                 [.year, .month, .day, .hour, .minute],

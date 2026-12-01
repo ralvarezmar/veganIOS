@@ -8,6 +8,9 @@ version so that App Store Connect can provide notes in both languages.
 
 ## [Unreleased]
 
+### Changed
+- B12 reminder: each notification now shows a random, friendlier message (for example "Your B12 misses you! 💊") instead of "It is time for your reminder", never the same one twice in a row.
+
 ## [2.0.4 (89)] - 2026-11-30
 
 ### Fixed

@@ -628,7 +628,12 @@
 "env_recycling_discard" = "throw it away";
 "env_recycling_reuse" = "reusable";
 "b12_reminder_title" = "B12 reminder";
-"b12_reminder_notification" = "It is time for your reminder.";
+"b12_reminder_message_1" = "Your B12 misses you! 💊";
+"b12_reminder_message_2" = "A little B12 and go seize the day 🌞";
+"b12_reminder_message_3" = "One little B12 pill, then back to conquering the world 🌍";
+"b12_reminder_message_4" = "Your neurons are asking for B12. Don’t keep them waiting! 🧠";
+"b12_reminder_message_5" = "B12 time: future you will thank you ✨";
+"b12_reminder_message_6" = "B12? B12! 💚";
 "product_update_notification_title" = "History updates";
 "product_update_notification_single" = "%@ now has information on Open Food Facts. Open it to see the verdict.";
 "product_update_notification_multiple" = "%d products in your history now have information on Open Food Facts.";
