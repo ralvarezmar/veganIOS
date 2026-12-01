@@ -8,6 +8,21 @@ final class B12ReminderTests: XCTestCase {
         return calendar
     }
 
+    func testB12MessageNeverRepeatsThePreviousOneAndCoversAll() {
+        var generator = SystemRandomNumberGenerator()
+        var previous: Int?
+        var seen = Set<Int>()
+        for _ in 0..<500 {
+            let next = nextB12MessageIndex(previous: previous, count: b12ReminderMessageKeys.count, using: &generator)
+            XCTAssertTrue((0..<b12ReminderMessageKeys.count).contains(next))
+            XCTAssertNotEqual(next, previous)
+            seen.insert(next)
+            previous = next
+        }
+        XCTAssertEqual(seen.count, b12ReminderMessageKeys.count)
+        XCTAssertEqual(nextB12MessageIndex(previous: 0, count: 1, using: &generator), 0)
+    }
+
     func testWeeklyReminderKeepsItsWeekdayWhenMigrated() {
         let suite = "B12ReminderTests.migration"
         let defaults = UserDefaults(suiteName: suite)!
