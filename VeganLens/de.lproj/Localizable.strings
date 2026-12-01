@@ -582,7 +582,14 @@
 "env_recycling_discard" = "wegwerfen";
 "env_recycling_reuse" = "wiederverwendbar";
 "b12_reminder_title" = "B12-Erinnerung";
-"b12_reminder_notification" = "Es ist Zeit für deine Erinnerung.";
+"b12_reminder_message_1" = "Deine B12 vermisst dich! 💊";
+"b12_reminder_message_2" = "Ein bisschen B12 und dann ab in den Tag 🌞";
+"b12_reminder_message_3" = "Eine kleine B12-Pille und weiter die Welt erobern 🌍";
+"b12_reminder_message_4" = "Deine Neuronen wollen B12. Lass sie nicht warten! 🧠";
+"b12_reminder_message_5" = "B12-Zeit: Dein zukünftiges Ich wird es dir danken ✨";
+"b12_reminder_message_6" = "B12? B12! 💚";
+"b12_reminder_message_7" = "Heute ist B12 dran. Dein Körper feiert mit! 🎉";
+"b12_reminder_message_8" = "Zeit, deinen Hummus zu supplementieren 🥙";
 "product_update_notification_title" = "Neues im Verlauf";
 "product_update_notification_single" = "%@ hat jetzt Informationen auf Open Food Facts. Öffne es, um das Ergebnis zu sehen.";
 "product_update_notification_multiple" = "%d Produkte in deinem Verlauf haben jetzt Informationen auf Open Food Facts.";
