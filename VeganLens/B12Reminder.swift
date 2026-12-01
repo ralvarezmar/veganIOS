@@ -88,7 +88,7 @@ func b12ReminderDates(
     return dates
 }
 
-let b12ReminderMessageKeys = (1...6).map { "b12_reminder_message_\($0)" }
+let b12ReminderMessageKeys = (1...8).map { "b12_reminder_message_\($0)" }
 
 /// Random message index in `0..<count`, different from `previous` when there is more than one.
 func nextB12MessageIndex<G: RandomNumberGenerator>(previous: Int?, count: Int, using generator: inout G) -> Int {

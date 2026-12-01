@@ -634,6 +634,8 @@
 "b12_reminder_message_4" = "Your neurons are asking for B12. Don’t keep them waiting! 🧠";
 "b12_reminder_message_5" = "B12 time: future you will thank you ✨";
 "b12_reminder_message_6" = "B12? B12! 💚";
+"b12_reminder_message_7" = "Today is B12 day. Your body says thanks! 🎉";
+"b12_reminder_message_8" = "Time to supplement your hummus 🥙";
 "product_update_notification_title" = "History updates";
 "product_update_notification_single" = "%@ now has information on Open Food Facts. Open it to see the verdict.";
 "product_update_notification_multiple" = "%d products in your history now have information on Open Food Facts.";
