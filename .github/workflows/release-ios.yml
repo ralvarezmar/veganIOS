@@ -8,11 +8,11 @@ on:
 
 jobs:
   release:
-    # macos-26 ships Xcode 26 (iOS 26 SDK), required by App Store Connect for
-    # uploads. Older images (Xcode 16 / iOS 18 SDK) are rejected on validation.
+    # App Store Connect rejects uploads built with an iOS SDK older than 27.
+    # The xcode-27 image ships Xcode 27 (iOS 27 SDK); macos-26 only has SDK 26.x.
     permissions:
       contents: write
-    runs-on: macos-26
+    runs-on: xcode-27
     env:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
@@ -91,6 +91,11 @@ jobs:
           xcodebuild -version
           xcodebuild -showsdks | grep -i "iphoneos" || true
           echo "::notice title=Xcode::$(xcodebuild -version | tr '\n' ' ')/ $(xcodebuild -showsdks | grep -o 'iphoneos[0-9.]*' | sort -V | tail -1)"
+          sdk_major="$(xcrun --sdk iphoneos --show-sdk-version | cut -d. -f1)"
+          if [ "$sdk_major" -lt 27 ]; then
+            echo "::error title=iOS SDK::App Store Connect requires the iOS 27 SDK or newer; found $(xcrun --sdk iphoneos --show-sdk-version)."
+            exit 1
+          fi
 
       - name: Check App Store Connect credentials
         id: credentials

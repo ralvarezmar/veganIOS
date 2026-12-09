@@ -67,7 +67,7 @@ jobs:
 
 
   build:
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 30
     steps:
       - name: Checkout
@@ -125,7 +125,7 @@ jobs:
 
   unit-tests:
     needs: build
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 20
     steps:
       - name: Checkout
@@ -236,7 +236,7 @@ jobs:
 
   ui-tests:
     needs: build
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 30
     steps:
       - name: Checkout
@@ -408,7 +408,7 @@ jobs:
   appstore-screenshots:
     needs: [unit-tests, ui-tests]
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 75
     continue-on-error: true
     env:
