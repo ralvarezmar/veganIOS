@@ -10,6 +10,9 @@ versión para que App Store Connect pueda ofrecer notas en los dos idiomas.
 
 ## [Sin publicar]
 
+### Cambiado
+- Recordatorio de B12: 12 mensajes nuevos, por ejemplo "La B12 no se toma sola." o "Hola, soy tu sistema nervioso. ¿Nos tomamos ya la B12 o qué?". Ahora rotan 20.
+
 ## [2.0.5 (90)] - 2026-12-01
 
 ### Cambiado
