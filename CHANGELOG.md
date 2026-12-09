@@ -8,6 +8,9 @@ version so that App Store Connect can provide notes in both languages.
 
 ## [Unreleased]
 
+### Added
+- Analyse ingredients with a photo: you can now choose a photo from the gallery as well as take one.
+
 ### Changed
 - B12 reminder: 12 new messages, for example "B12 won’t take itself." or "Hi, it’s your nervous system. Are we taking that B12 or what?". There are now 20 in rotation.
 
