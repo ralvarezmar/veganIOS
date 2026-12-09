@@ -8,6 +8,8 @@ version so that App Store Connect can provide notes in both languages.
 
 ## [Unreleased]
 
+## [2.0.6 (91)] - 2026-12-09
+
 ### Added
 - Analyse ingredients with a photo: you can now choose a photo from the gallery as well as take one.
 

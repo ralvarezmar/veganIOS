@@ -10,6 +10,8 @@ versión para que App Store Connect pueda ofrecer notas en los dos idiomas.
 
 ## [Sin publicar]
 
+## [2.0.6 (91)] - 2026-12-09
+
 ### Añadido
 - Analizar ingredientes con una foto: ahora también puedes elegir una foto de la galería, además de hacerla.
 
