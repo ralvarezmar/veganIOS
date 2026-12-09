@@ -1,3 +1,4 @@
+import PhotosUI
 import SwiftUI
 import UIKit
 
@@ -6,6 +7,7 @@ struct PhotoIngredientOCRView: View {
     let onBack: () -> Void
 
     @State private var showingCamera = false
+    @State private var selectedPhotoItem: PhotosPickerItem?
     @State private var isRecognizing = false
     @State private var messageKey: String?
 
@@ -32,6 +34,12 @@ struct PhotoIngredientOCRView: View {
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
+
+                PhotosPicker(selection: $selectedPhotoItem, matching: .images) {
+                    Label(L("dish_photo_pick_gallery"), systemImage: "photo.on.rectangle")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
             }
 
             if let messageKey {
@@ -55,9 +63,30 @@ struct PhotoIngredientOCRView: View {
             }
             .ignoresSafeArea()
         }
+        .onChange(of: selectedPhotoItem) { _, item in
+            guard let item else { return }
+            loadPhoto(item)
+        }
         .onAppear {
             if !isRecognizing {
                 showingCamera = true
+            }
+        }
+    }
+
+    private func loadPhoto(_ item: PhotosPickerItem) {
+        isRecognizing = true
+        messageKey = nil
+        Task {
+            let data = try? await item.loadTransferable(type: Data.self)
+            await MainActor.run {
+                selectedPhotoItem = nil
+                if let data, let image = UIImage(data: data) {
+                    recognizeIngredients(in: image)
+                } else {
+                    isRecognizing = false
+                    messageKey = "photo_ingredients_error"
+                }
             }
         }
     }
