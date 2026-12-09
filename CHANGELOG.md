@@ -8,6 +8,15 @@ version so that App Store Connect can provide notes in both languages.
 
 ## [Unreleased]
 
+### Added
+- Analyse ingredients with a photo: you can now choose a photo from the gallery as well as take one.
+
+### Changed
+- The app is now built with Xcode 27 and the iOS 27 SDK, as required by the App Store.
+- B12 reminder: 12 new messages, for example "B12 won’t take itself." or "Hi, it’s your nervous system. Are we taking that B12 or what?". There are now 20 in rotation.
+
+## [2.0.5 (90)] - 2026-12-01
+
 ### Changed
 - B12 reminder: each notification now shows a random, friendlier message (for example "Your B12 misses you! 💊") instead of "It is time for your reminder", never the same one twice in a row.
 

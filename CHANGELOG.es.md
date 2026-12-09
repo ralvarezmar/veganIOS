@@ -10,6 +10,15 @@ versión para que App Store Connect pueda ofrecer notas en los dos idiomas.
 
 ## [Sin publicar]
 
+### Añadido
+- Analizar ingredientes con una foto: ahora también puedes elegir una foto de la galería, además de hacerla.
+
+### Cambiado
+- La app se compila ahora con Xcode 27 y el SDK de iOS 27, como exige la App Store.
+- Recordatorio de B12: 12 mensajes nuevos, por ejemplo "La B12 no se toma sola." o "Hola, soy tu sistema nervioso. ¿Nos tomamos ya la B12 o qué?". Ahora rotan 20.
+
+## [2.0.5 (90)] - 2026-12-01
+
 ### Cambiado
 - Recordatorio de B12: cada aviso muestra ahora un mensaje más divertido elegido al azar (por ejemplo, "¡Tu B12 te echa de menos! 💊") en lugar de "Es la hora de tu recordatorio", sin repetir el del aviso anterior.
 
