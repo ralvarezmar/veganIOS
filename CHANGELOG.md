@@ -8,6 +8,9 @@ version so that App Store Connect can provide notes in both languages.
 
 ## [Unreleased]
 
+### Added
+- B12 reminder: a "Taken it ✅" button on the notification and an "I took it today" button in Statistics, which also shows your current and best streak. If you have already marked it, that day’s reminder is skipped.
+
 ## [2.0.6 (91)] - 2026-12-09
 
 ### Added
