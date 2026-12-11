@@ -5,6 +5,10 @@ struct StatsScreen: View {
     @Query private var records: [ScanRecord]
     @Query private var favorites: [FavoriteProduct]
     @Query private var shoppingItems: [ShoppingListItem]
+    @AppStorage(B12ReminderSettings.enabledKey) private var b12Enabled = false
+    @State private var b12TakenDays = B12TakenStore.days()
+
+    private var showB12: Bool { b12Enabled || !b12TakenDays.isEmpty }
 
     private var stats: ScanStats {
         computeScanStats(
@@ -15,22 +19,75 @@ struct StatsScreen: View {
 
     var body: some View {
         Group {
-            if records.isEmpty {
+            if records.isEmpty && !showB12 {
                 ContentUnavailableView(
                     L("stats_empty_title"),
                     systemImage: "chart.bar",
                     description: Text(L("stats_empty_message"))
                 )
             } else {
-                content(stats)
+                content
             }
         }
+        .onAppear { b12TakenDays = B12TakenStore.days() }
         .navigationTitle(L("stats_title"))
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    private func content(_ stats: ScanStats) -> some View {
+    private var content: some View {
         List {
+            if showB12 {
+                b12Section
+            }
+            if records.isEmpty {
+                Section {
+                    Text(L("stats_empty_message"))
+                        .appFont(.body)
+                        .foregroundStyle(.secondary)
+                }
+            } else {
+                scanSections(stats)
+            }
+        }
+        .listStyle(.insetGrouped)
+    }
+
+    private var b12Section: some View {
+        let now = Date()
+        let streak = computeB12Streak(
+            takenDays: b12TakenDays,
+            weekdays: B12ReminderSettings.storedWeekdays(),
+            now: now,
+            calendar: .current
+        )
+        let takenToday = b12TakenDays.contains(b12DayKey(now, calendar: .current))
+        return Section {
+            statRow(L("b12_streak_current"), streak.current)
+            statRow(L("b12_streak_best"), streak.best)
+            if takenToday {
+                Label(L("b12_taken_today_done"), systemImage: "checkmark.circle.fill")
+                    .appFont(.body, weight: .semibold)
+                    .foregroundStyle(.green)
+            } else {
+                Button {
+                    b12TakenDays = B12TakenStore.markTakenToday()
+                    Task {
+                        b12TakenDays = await B12ReminderScheduler.markTakenToday()
+                    }
+                } label: {
+                    Label(L("b12_taken_today_button"), systemImage: "pills.fill")
+                        .appFont(.body, weight: .semibold)
+                }
+            }
+        } header: {
+            Text(L("b12_streak_title"))
+        } footer: {
+            Text(L("b12_streak_note"))
+        }
+    }
+
+    @ViewBuilder
+    private func scanSections(_ stats: ScanStats) -> some View {
             Section {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("\(stats.total)")
@@ -73,8 +130,6 @@ struct StatsScreen: View {
             } footer: {
                 Text(L("stats_local_note"))
             }
-        }
-        .listStyle(.insetGrouped)
     }
 
     private func verdictCount(_ status: VeganStatus, in stats: ScanStats) -> Int {

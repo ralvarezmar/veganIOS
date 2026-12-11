@@ -210,4 +210,49 @@ final class B12ReminderTests: XCTestCase {
             )
         )!
     }
+    func testStreakIsEmptyWithoutHistory() {
+        let streak = computeB12Streak(takenDays: [], weekdays: B12ReminderSettings.allWeekdays, now: date("2026-12-10 20:00"), calendar: calendar)
+        XCTAssertEqual(streak, B12Streak(current: 0, best: 0))
+    }
+
+    func testTodayNotTakenYetDoesNotBreakTheStreak() {
+        let taken: Set<String> = ["2026-12-07", "2026-12-08", "2026-12-09"]
+        let streak = computeB12Streak(takenDays: taken, weekdays: B12ReminderSettings.allWeekdays, now: date("2026-12-10 20:00"), calendar: calendar)
+        XCTAssertEqual(streak, B12Streak(current: 3, best: 3))
+    }
+
+    func testMissedReminderDayBreaksTheStreakButKeepsTheBest() {
+        let taken: Set<String> = ["2026-12-03", "2026-12-04", "2026-12-05", "2026-12-06", "2026-12-08", "2026-12-09", "2026-12-10"]
+        let streak = computeB12Streak(takenDays: taken, weekdays: B12ReminderSettings.allWeekdays, now: date("2026-12-10 20:00"), calendar: calendar)
+        XCTAssertEqual(streak, B12Streak(current: 3, best: 4))
+    }
+
+    func testOnlySelectedWeekdaysBreakTheStreak() {
+        let weekdays = b12WeekdayBit(1) | b12WeekdayBit(4)
+        let taken: Set<String> = ["2026-12-03", "2026-12-07", "2026-12-10"]
+        let streak = computeB12Streak(takenDays: taken, weekdays: weekdays, now: date("2026-12-10 20:00"), calendar: calendar)
+        XCTAssertEqual(streak, B12Streak(current: 3, best: 3))
+    }
+
+    func testTakenOnAnExtraDayAlsoCounts() {
+        let weekdays = b12WeekdayBit(1) | b12WeekdayBit(4)
+        let taken: Set<String> = ["2026-12-07", "2026-12-08"]
+        let streak = computeB12Streak(takenDays: taken, weekdays: weekdays, now: date("2026-12-10 20:00"), calendar: calendar)
+        XCTAssertEqual(streak, B12Streak(current: 2, best: 2))
+    }
+
+    func testMarkingTakenTwiceKeepsASingleDay() {
+        let suite = "B12ReminderTests.taken"
+        let defaults = UserDefaults(suiteName: suite)!
+        defaults.removePersistentDomain(forName: suite)
+        let now = date("2026-12-10 09:00")
+
+        XCTAssertFalse(B12TakenStore.isTakenToday(defaults: defaults, now: now, calendar: calendar))
+        B12TakenStore.markTakenToday(defaults: defaults, now: now, calendar: calendar)
+        B12TakenStore.markTakenToday(defaults: defaults, now: date("2026-12-10 22:00"), calendar: calendar)
+
+        XCTAssertEqual(B12TakenStore.days(defaults: defaults), ["2026-12-10"])
+        XCTAssertTrue(B12TakenStore.isTakenToday(defaults: defaults, now: now, calendar: calendar))
+        defaults.removePersistentDomain(forName: suite)
+    }
 }

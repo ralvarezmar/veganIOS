@@ -1,5 +1,6 @@
 import Combine
 import UIKit
+import UserNotifications
 
 private let quickScanActionType = "com.ralvarezmar.vcheck.quick-scan"
 
@@ -12,8 +13,25 @@ final class QuickActionRouter: ObservableObject {
     }
 }
 
-final class VeganLensAppDelegate: NSObject, UIApplicationDelegate {
+final class VeganLensAppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
     let quickActionRouter = QuickActionRouter()
+
+    func application(
+        _ application: UIApplication,
+        didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
+    ) -> Bool {
+        UNUserNotificationCenter.current().delegate = self
+        B12ReminderScheduler.registerCategory()
+        return true
+    }
+
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        didReceive response: UNNotificationResponse
+    ) async {
+        guard response.actionIdentifier == B12ReminderSettings.takenActionIdentifier else { return }
+        await B12ReminderScheduler.markTakenToday()
+    }
 
     func application(
         _ application: UIApplication,

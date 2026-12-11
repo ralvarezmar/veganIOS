@@ -602,6 +602,13 @@
 "b12_reminder_message_18" = "Spoiler: Im Brokkoli steckt keine B12. Nimm sie.";
 "b12_reminder_message_19" = "Weder Tofu noch Seitan haben B12 serienmäßig. Du bist dran.";
 "b12_reminder_message_20" = "Ohne B12 keine veganen Superkräfte. Nimm sie.";
+"b12_taken_action" = "Schon genommen ✅";
+"b12_taken_today_button" = "Heute genommen";
+"b12_taken_today_done" = "Für heute erledigt ✅";
+"b12_streak_title" = "B12-Serie";
+"b12_streak_current" = "Aktuelle Serie (Tage)";
+"b12_streak_best" = "Beste Serie (Tage)";
+"b12_streak_note" = "Nur deine Erinnerungstage zählen: Ein anderer ausgelassener Tag unterbricht die Serie nicht.";
 "product_update_notification_title" = "Neues im Verlauf";
 "product_update_notification_single" = "%@ hat jetzt Informationen auf Open Food Facts. Öffne es, um das Ergebnis zu sehen.";
 "product_update_notification_multiple" = "%d Produkte in deinem Verlauf haben jetzt Informationen auf Open Food Facts.";

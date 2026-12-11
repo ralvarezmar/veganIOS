@@ -602,6 +602,13 @@
 "b12_reminder_message_18" = "Spoiler: la B12 non si trova nei broccoli. Prendila.";
 "b12_reminder_message_19" = "Né il tofu né il seitan hanno la B12 di serie. Tocca a te.";
 "b12_reminder_message_20" = "Senza B12 niente superpoteri vegani. Prendila.";
+"b12_taken_action" = "Già presa ✅";
+"b12_taken_today_button" = "L’ho presa oggi";
+"b12_taken_today_done" = "Fatto per oggi ✅";
+"b12_streak_title" = "Serie di B12";
+"b12_streak_current" = "Serie attuale (giorni)";
+"b12_streak_best" = "Serie migliore (giorni)";
+"b12_streak_note" = "Contano solo i giorni del promemoria: saltare un altro giorno non interrompe la serie.";
 "product_update_notification_title" = "Novità della cronologia";
 "product_update_notification_single" = "%@ ora ha informazioni su Open Food Facts. Aprilo per vedere il verdetto.";
 "product_update_notification_multiple" = "%d prodotti della tua cronologia ora hanno informazioni su Open Food Facts.";

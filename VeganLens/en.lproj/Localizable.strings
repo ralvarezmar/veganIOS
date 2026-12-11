@@ -648,6 +648,13 @@
 "b12_reminder_message_18" = "Spoiler: B12 doesn’t come in broccoli. Take it.";
 "b12_reminder_message_19" = "Neither tofu nor seitan comes with B12 built in. Over to you.";
 "b12_reminder_message_20" = "No B12, no vegan superpowers. Take it.";
+"b12_taken_action" = "Taken it ✅";
+"b12_taken_today_button" = "I took it today";
+"b12_taken_today_done" = "Done for today ✅";
+"b12_streak_title" = "B12 streak";
+"b12_streak_current" = "Current streak (days)";
+"b12_streak_best" = "Best streak (days)";
+"b12_streak_note" = "Only your reminder days count: skipping any other day won’t break the streak.";
 "product_update_notification_title" = "History updates";
 "product_update_notification_single" = "%@ now has information on Open Food Facts. Open it to see the verdict.";
 "product_update_notification_multiple" = "%d products in your history now have information on Open Food Facts.";
