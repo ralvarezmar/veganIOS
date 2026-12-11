@@ -650,6 +650,13 @@
 "b12_reminder_message_18" = "Spoiler: la B12 no viene en el brócoli. Tómatela.";
 "b12_reminder_message_19" = "Ni el tofu ni el seitán traen B12 de serie. Te toca a ti.";
 "b12_reminder_message_20" = "Sin B12 no hay superpoderes veganos. Tómatela.";
+"b12_taken_action" = "Ya la he tomado ✅";
+"b12_taken_today_button" = "La he tomado hoy";
+"b12_taken_today_done" = "Hoy ya está ✅";
+"b12_streak_title" = "Racha de B12";
+"b12_streak_current" = "Racha actual (días)";
+"b12_streak_best" = "Mejor racha (días)";
+"b12_streak_note" = "Solo cuentan los días marcados para el aviso: saltarte otro día no rompe la racha.";
 "product_update_notification_title" = "Novedades del historial";
 "product_update_notification_single" = "%@ ya tiene información en Open Food Facts. Ábrelo para ver el veredicto.";
 "product_update_notification_multiple" = "%d productos de tu historial ya tienen información en Open Food Facts.";
