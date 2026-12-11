@@ -10,6 +10,8 @@ versión para que App Store Connect pueda ofrecer notas en los dos idiomas.
 
 ## [Sin publicar]
 
+## [2.0.7 (92)] - 2026-12-11
+
 ### Añadido
 - Recordatorio de B12: botón "Ya la he tomado ✅" en la notificación y "La he tomado hoy" en Estadísticas, que además muestra tu racha actual y la mejor. Si ya la has marcado, ese día no salta el aviso.
 
