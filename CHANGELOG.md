@@ -8,6 +8,9 @@ version so that App Store Connect can provide notes in both languages.
 
 ## [Unreleased]
 
+### Changed
+- "Wrong verdict?" now opens your email app with the report addressed to r.alvarezmar@gmail.com; if there is no email app, the share menu opens as before.
+
 ## [2.0.8 (93)] - 2026-12-16
 
 ### Added

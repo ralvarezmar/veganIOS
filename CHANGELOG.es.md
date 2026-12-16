@@ -10,6 +10,9 @@ versión para que App Store Connect pueda ofrecer notas en los dos idiomas.
 
 ## [Sin publicar]
 
+### Cambiado
+- "¿Veredicto incorrecto?" abre ahora la app de correo con el aviso dirigido a r.alvarezmar@gmail.com; si no hay app de correo, se abre el menú de compartir como antes.
+
 ## [2.0.8 (93)] - 2026-12-16
 
 ### Añadido

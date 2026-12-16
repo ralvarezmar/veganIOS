@@ -1413,15 +1413,27 @@ struct ResultView: View {
     @MainActor
     private func prepareWrongVerdictReport(product: Product, analysis: VeganAnalysis) {
         let title = product.productName?.trimmingCharacters(in: .whitespacesAndNewlines)
-        shareTextForPresentation = wrongVerdictReportText(
+        let report = wrongVerdictReportText(
             productName: (title?.isEmpty == false ? title : nil) ?? barcode,
             barcode: barcode,
             verdict: shareVerdictLabel(for: analysis.status),
             reason: veganReasonText(analysis.reason),
             ingredients: product.ingredientsText
         )
-        shareImageForPresentation = nil
-        showingShareSheet = true
+        let presentShareSheet = {
+            shareTextForPresentation = report
+            shareImageForPresentation = nil
+            showingShareSheet = true
+        }
+        guard let url = wrongVerdictMailURL(subject: L("report_wrong_verdict_subject"), body: report) else {
+            presentShareSheet()
+            return
+        }
+        UIApplication.shared.open(url) { opened in
+            if !opened {
+                Task { @MainActor in presentShareSheet() }
+            }
+        }
     }
 
     @MainActor

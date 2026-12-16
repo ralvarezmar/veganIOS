@@ -1,6 +1,16 @@
 import Foundation
 
 let reportIngredientsLimit = 1500
+let reportEmail = "r.alvarezmar@gmail.com"
+
+func wrongVerdictMailURL(subject: String, body: String) -> URL? {
+    var allowed = CharacterSet.urlQueryAllowed
+    allowed.remove(charactersIn: "&=+?#")
+    guard let encodedSubject = subject.addingPercentEncoding(withAllowedCharacters: allowed),
+          let encodedBody = body.addingPercentEncoding(withAllowedCharacters: allowed)
+    else { return nil }
+    return URL(string: "mailto:\(reportEmail)?subject=\(encodedSubject)&body=\(encodedBody)")
+}
 
 func wrongVerdictReportText(
     productName: String,
