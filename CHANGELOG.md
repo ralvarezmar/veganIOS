@@ -8,6 +8,9 @@ version so that App Store Connect can provide notes in both languages.
 
 ## [Unreleased]
 
+### Changed
+- Ingredient analysis: product titles, "Ingredients:" headings, nutrition facts and percentages in the ingredient text no longer leave a product as "uncertain origin", and more plant ingredients are recognised (orange, cinnamon, palm, walnuts, almonds, vanillin…). When an ingredient's origin still cannot be confirmed, the reason now names it.
+
 ## [2.0.7 (92)] - 2026-12-11
 
 ### Added

@@ -152,12 +152,19 @@ private struct PhotoHeaderMatch {
     let languages: Set<String>
 }
 
+private let photoEndMarkerPattern = #"(?i)(informaci[oó]n nutricional|informa[cç][aã]o nutricional|valeurs? nutritionnelles?|n[aä]hrwerte|valori nutrizionali|nutrition information|nutrition facts|best before|conservar|consumir preferentemente|mindestens haltbar|zu verbrauchen bis|à consommer|a consommer|da consumarsi|validade|peso neto|poids net|net weight|nettogewicht|peso netto|\b\d+\s*(?:kj|kcal)\b)"#
+private let nonIngredientTextRegex = try! NSRegularExpression(pattern: photoEndMarkerPattern)
+
+func isNonIngredientText(_ text: String) -> Bool {
+    nonIngredientTextRegex.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) != nil
+}
+
 private func extractPhotoIngredientSection(
     _ text: String,
     preferredLanguage: String?
 ) -> PhotoIngredientSection {
     let headerPattern = #"(?i)(?<!\p{L})(ingredientes|ingredients|ingrédients|ingredienti|zutaten|inhaltsstoffe|composición|composicion|composition|composizione|composição|composicao)(?!\p{L})\s*:?\s*"#
-    let markerPattern = #"(?i)(informaci[oó]n nutricional|informa[cç][aã]o nutricional|valeurs? nutritionnelles?|n[aä]hrwerte|valori nutrizionali|nutrition information|nutrition facts|best before|conservar|consumir preferentemente|mindestens haltbar|zu verbrauchen bis|à consommer|a consommer|da consumarsi|validade|peso neto|poids net|net weight|nettogewicht|peso netto|\b\d+\s*(?:kj|kcal)\b)"#
+    let markerPattern = photoEndMarkerPattern
     guard let headerRegex = try? NSRegularExpression(pattern: headerPattern),
           let markerRegex = try? NSRegularExpression(pattern: markerPattern) else {
         return PhotoIngredientSection(
@@ -295,7 +302,17 @@ private let photoPlantSourceLexemes: Set<String> = [
     "oregano", "basil", "basilikum", "basilic", "basilico", "manjericao",
     "pimienta", "pepper", "pfeffer", "poivre", "pepe", "pimenta",
     "extracto de vainilla", "vanilla extract", "vanilleextrakt",
-    "extrait de vanille", "estratto di vaniglia", "extrato de baunilha"
+    "extrait de vanille", "estratto di vaniglia", "extrato de baunilha",
+    "vainillina", "vanillin", "vanilline", "vanillina", "vanilina",
+    "canela", "cinnamon", "zimt", "cannelle", "cannella",
+    "naranja", "orange", "orangen", "arancia", "laranja",
+    "limon", "lemon", "zitrone", "citron", "limone", "limao",
+    "palma", "palm", "palme", "palmiste", "palmkern", "palmisto",
+    "grasa vegetal", "vegetable fat", "pflanzenfett", "graisse vegetale", "grasso vegetale", "gordura vegetal",
+    "almendras", "almonds", "mandeln", "amandes", "mandorle", "amendoa", "amendoas",
+    "nueces", "walnuts", "walnusse", "nozes",
+    "avellanas", "hazelnuts", "haselnusse", "noisettes", "nocciole", "avelas",
+    "fructosa", "fructose", "fruktose", "fruttosio", "frutose"
 ]
 
 private let photoFunctionDescriptorLexemes: Set<String> = [
@@ -323,7 +340,7 @@ private let photoPlantContainmentLexemes: Set<String> = [
 
 private let photoPlantPrefixLexemes: Set<String> = ["granatapfel"]
 
-private func cleanPhotoIngredientLabel(_ rawSegment: String) -> String? {
+func cleanPhotoIngredientLabel(_ rawSegment: String) -> String? {
     guard let cleaned = cleanFoodFactsLabel(rawSegment) else { return nil }
     let withoutQuantities = cleaned
         .replacingOccurrences(

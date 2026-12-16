@@ -53,6 +53,7 @@ enum VeganReasonSource: Equatable, CaseIterable {
     case tracesOnly
     case sealConflict
     case unverifiedNonVeganTag
+    case unconfirmedIngredients
 }
 
 struct VeganReason: Equatable {
@@ -108,6 +109,7 @@ private struct NormalizedIngredient {
     let status: String
     let name: String
     let isTrace: Bool
+    let hasSubIngredients: Bool
 }
 
 func flattenIngredients(_ ingredients: [OffIngredient]?) -> [OffIngredient] {
@@ -131,6 +133,9 @@ struct IngredientTraceParts {
 
 private let traceSegmentRegex = try! NSRegularExpression(pattern: #"[^,;()/.!\n]+|[().!\n]"#)
 private let traceWordRegex = try! NSRegularExpression(pattern: #"[\p{L}\p{M}\p{N}]+"#)
+private let bareIngredientHeadingRegex = try! NSRegularExpression(
+    pattern: #"(?i)^\s*(?:ingredients|ingredientes|ingrédients|ingrediënten|zutaten|ingredienti)\s*$"#
+)
 private let ingredientHeadingRegex = try! NSRegularExpression(
     pattern: #"(?i)^\s*(?:ingredients|ingredientes|ingrédients|ingrediënten|zutaten|ingredienti):\s*"#
 )
@@ -223,6 +228,28 @@ func traceParts(_ text: String) -> IngredientTraceParts {
     return IngredientTraceParts(real: real, traces: traces)
 }
 
+func ingredientTextLabels(_ realSegments: [String]) -> [String] {
+    var labels: [String] = []
+    var skippingNonIngredientText = false
+    let pieces = realSegments.flatMap { segment in
+        removingFirst(languagePrefixRegex, from: segment.trimmingCharacters(in: .whitespacesAndNewlines))
+            .components(separatedBy: CharacterSet(charactersIn: "[]:"))
+    }
+    for piece in pieces {
+        if regex(bareIngredientHeadingRegex, matches: piece) {
+            if !skippingNonIngredientText, !labels.isEmpty { labels.removeLast() }
+            skippingNonIngredientText = false
+        } else if skippingNonIngredientText {
+            continue
+        } else if isNonIngredientText(piece) {
+            skippingNonIngredientText = true
+        } else if let label = cleanPhotoIngredientLabel(piece), !isIngredientConnector(label) {
+            labels.append(label)
+        }
+    }
+    return labels
+}
+
 private func ingredientKey(_ label: String) -> String {
     let withCodes = replacingAdditiveCodes(in: label) { normalizeAdditiveCode($0) }
     return ingredientTokens(normalizeIngredientSegment(withCodes)).joined(separator: " ")
@@ -278,7 +305,8 @@ func analyzeVegan(
         return NormalizedIngredient(
             status: ingredient.vegan?.lowercased() ?? "",
             name: name,
-            isTrace: isTraceIngredient(name, parts: parts)
+            isTrace: isTraceIngredient(name, parts: parts),
+            hasSubIngredients: !(ingredient.ingredients ?? []).isEmpty
         )
     }
 
@@ -304,8 +332,16 @@ func analyzeVegan(
     let fullyClassified = actualIngredients.allSatisfy { !$0.name.isEmpty && $0.status == "yes" }
     let classifiedNames = Set(actualIngredients.map { ingredientKey($0.name) })
     let realTextLabels = parts.real.compactMap { cleanFoodFactsLabel($0) }
-    let uncoveredLabels = realTextLabels.filter { !classifiedNames.contains(ingredientKey($0)) }
-    let knownYesIngredients = !actualIngredients.isEmpty && fullyClassified && uncoveredLabels.isEmpty
+    let uncoveredLabels = ingredientTextLabels(parts.real).filter { !classifiedNames.contains(ingredientKey($0)) }
+    var unconfirmedKeys = Set<String>()
+    let unconfirmedIngredients = (
+        actualIngredients.filter { $0.status != "yes" && !$0.hasSubIngredients }.map(\.name) + uncoveredLabels
+    ).filter {
+        !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
+            !isRecognizedPhotoPlantOrNeutral($0) &&
+            unconfirmedKeys.insert(ingredientKey($0)).inserted
+    }
+    let knownYesIngredients = !actualIngredients.isEmpty && unconfirmedIngredients.isEmpty
     let explainedByTraces = tracesOnly && fullyClassified &&
         (!actualIngredients.isEmpty || !realTextLabels.isEmpty) &&
         uncoveredLabels.allSatisfy { isRecognizedPhotoPlantOrNeutral($0) }
@@ -407,6 +443,9 @@ func analyzeVegan(
                 )
             )
         }
+        if hasText && !actualIngredients.isEmpty {
+            return (.maybe, VeganReason(source: .unconfirmedIngredients, evidence: unconfirmedIngredients))
+        }
         if hasText {
             return (.maybe, VeganReason(source: .heuristicText))
         }
@@ -420,6 +459,7 @@ func analyzeVegan(
         nonVeganIngredients: confirmed,
         doubtfulIngredients: status == .vegan ? [] : uncertain,
         heuristic: reason?.source == .heuristicText ||
+            reason?.source == .unconfirmedIngredients ||
             (reason?.source == .flavourDairyName && structuredDairyFlavourIngredients.isEmpty),
         reason: reason,
         hasIngredientData: hasIngredientData
