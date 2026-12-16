@@ -10,6 +10,8 @@ versión para que App Store Connect pueda ofrecer notas en los dos idiomas.
 
 ## [Sin publicar]
 
+## [2.0.8 (93)] - 2026-12-16
+
 ### Añadido
 - Botón "¿Veredicto incorrecto?" en la ficha del producto: comparte un aviso ya rellenado con el código de barras, el veredicto, su motivo y los ingredientes, para corregir los fallos con casos reales.
 

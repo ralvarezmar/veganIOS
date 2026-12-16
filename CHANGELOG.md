@@ -8,6 +8,8 @@ version so that App Store Connect can provide notes in both languages.
 
 ## [Unreleased]
 
+## [2.0.8 (93)] - 2026-12-16
+
 ### Added
 - "Wrong verdict?" button on the product page: it shares a ready-made report with the barcode, the verdict, its reason and the ingredients, so wrong verdicts can be fixed with real cases.
 
