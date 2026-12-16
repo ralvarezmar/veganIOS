@@ -341,7 +341,7 @@ func analyzeVegan(
             !isRecognizedPhotoPlantOrNeutral($0) &&
             unconfirmedKeys.insert(ingredientKey($0)).inserted
     }
-    let knownYesIngredients = !actualIngredients.isEmpty && unconfirmedIngredients.isEmpty
+    let knownYesIngredients = actualIngredients.contains { $0.status == "yes" } && unconfirmedIngredients.isEmpty
     let explainedByTraces = tracesOnly && fullyClassified &&
         (!actualIngredients.isEmpty || !realTextLabels.isEmpty) &&
         uncoveredLabels.allSatisfy { isRecognizedPhotoPlantOrNeutral($0) }
@@ -443,7 +443,7 @@ func analyzeVegan(
                 )
             )
         }
-        if hasText && !actualIngredients.isEmpty {
+        if hasText && !unconfirmedIngredients.isEmpty {
             return (.maybe, VeganReason(source: .unconfirmedIngredients, evidence: unconfirmedIngredients))
         }
         if hasText {
