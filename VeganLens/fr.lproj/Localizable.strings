@@ -859,3 +859,6 @@
 "medicine_uncertain_ingredient" = "Ingrédient déclaré d’origine incertaine";
 "medicine_description_mentions" = "La description mentionne : %1$@. Cela ne confirme pas leur présence. Consultez la notice.";
 "medicine_offline_search_error" = "Tu es hors ligne. Connecte-toi pour chercher des médicaments.";
+"report_wrong_verdict_action" = "Verdict incorrect ?";
+"report_wrong_verdict_subject" = "Verdict incorrect dans VeganLens";
+"report_wrong_verdict_template" = "Verdict incorrect dans VeganLens\nProduit : %1$@ (%2$@)\nVerdict : %3$@\nMotif : %4$@\nIngrédients : %5$@\nVersion : %6$@\n\nCe qui ne va pas :";

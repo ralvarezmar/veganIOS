@@ -1164,6 +1164,15 @@ struct ResultView: View {
                             .buttonStyle(.bordered)
                         }
 
+                        Button {
+                            prepareWrongVerdictReport(product: product, analysis: veganAnalysis)
+                        } label: {
+                            Label(L("report_wrong_verdict_action"), systemImage: "exclamationmark.bubble")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.bordered)
+                        .accessibilityIdentifier("report-wrong-verdict")
+
                         ScoresCard(
                             product: product,
                             onScoreTap: { selectedScoreInfo = $0 }
@@ -1399,6 +1408,20 @@ struct ResultView: View {
         let shareTitle = (title?.isEmpty == false ? title : nil) ?? barcode
         let verdict = shareVerdictLabel(for: analyzeVegan(product).status)
         return String(format: L("share_result_template"), shareTitle, verdict)
+    }
+
+    @MainActor
+    private func prepareWrongVerdictReport(product: Product, analysis: VeganAnalysis) {
+        let title = product.productName?.trimmingCharacters(in: .whitespacesAndNewlines)
+        shareTextForPresentation = wrongVerdictReportText(
+            productName: (title?.isEmpty == false ? title : nil) ?? barcode,
+            barcode: barcode,
+            verdict: shareVerdictLabel(for: analysis.status),
+            reason: veganReasonText(analysis.reason),
+            ingredients: product.ingredientsText
+        )
+        shareImageForPresentation = nil
+        showingShareSheet = true
     }
 
     @MainActor

@@ -10,6 +10,9 @@ versión para que App Store Connect pueda ofrecer notas en los dos idiomas.
 
 ## [Sin publicar]
 
+### Añadido
+- Botón "¿Veredicto incorrecto?" en la ficha del producto: comparte un aviso ya rellenado con el código de barras, el veredicto, su motivo y los ingredientes, para corregir los fallos con casos reales.
+
 ### Cambiado
 - Análisis de ingredientes: los títulos de producto, los encabezados "Ingredientes:", la información nutricional y los porcentajes del texto de ingredientes ya no dejan un producto como "origen incierto", y se reconocen más ingredientes vegetales (naranja, canela, palma, nueces, almendras, vainillina…). Cuando aún no se puede confirmar el origen de un ingrediente, el motivo lo nombra. Los productos que solo tienen texto de ingredientes, sin clasificación de Open Food Facts, salen como veganos (orientativo) si todos sus ingredientes son vegetales o neutros.
 

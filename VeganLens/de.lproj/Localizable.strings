@@ -859,3 +859,6 @@
 "medicine_uncertain_ingredient" = "Bestandteil unklarer Herkunft angegeben";
 "medicine_description_mentions" = "In der Beschreibung erwähnt: %1$@. Das belegt nicht, dass diese Stoffe enthalten sind. Prüfe die Packungsbeilage.";
 "medicine_offline_search_error" = "Du bist offline. Verbinde dich, um Arzneimittel zu suchen.";
+"report_wrong_verdict_action" = "Falsches Ergebnis?";
+"report_wrong_verdict_subject" = "Falsches Ergebnis in VeganLens";
+"report_wrong_verdict_template" = "Falsches Ergebnis in VeganLens\nProdukt: %1$@ (%2$@)\nErgebnis: %3$@\nGrund: %4$@\nZutaten: %5$@\nVersion: %6$@\n\nWas ist falsch:";
