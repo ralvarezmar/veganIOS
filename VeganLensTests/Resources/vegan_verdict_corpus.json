@@ -30,7 +30,7 @@
       "id": "natural-aroma-uncertain",
       "rationale": "Natural aroma is not enough evidence for an animal origin and should remain orientative.",
       "ingredientsText": "Aroma natural, azúcar",
-      "expected": {"status": "maybe", "reasonSource": "heuristicText", "culprits": []}
+      "expected": {"status": "maybe", "reasonSource": "unconfirmedIngredients", "culprits": []}
     },
     {
       "id": "structured-lactose",
@@ -48,7 +48,7 @@
       "id": "trace-warning-does-not-condemn",
       "rationale": "A may-contain trace warning is cross-contamination guidance, not a confirmed ingredient.",
       "ingredientsText": "Wheat flour, sugar. May contain traces of milk.",
-      "expected": {"status": "maybe", "reasonSource": "heuristicText", "culprits": []}
+      "expected": {"status": "vegan", "reasonSource": "textPlantIngredients", "culprits": []}
     },
     {
       "id": "structured-vitamin-d3",
@@ -127,7 +127,7 @@
       "id": "portuguese-uncertain",
       "rationale": "A Portuguese ingredient without a shared animal marker must not be guessed as animal.",
       "ingredientsText": "Mel, açúcar",
-      "expected": {"status": "maybe", "reasonSource": "heuristicText", "culprits": []}
+      "expected": {"status": "maybe", "reasonSource": "unconfirmedIngredients", "culprits": []}
     },
     {
       "id": "italian-honey",

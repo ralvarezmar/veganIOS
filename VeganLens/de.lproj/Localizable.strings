@@ -279,6 +279,7 @@
 "vegan_reason_heuristic" = "Im Zutatentext erkannt: %@ (nur ein Hinweis, nicht von Open Food Facts bestätigt).";
 "vegan_reason_heuristic_uncertain" = "Der Zutatentext bestätigt die Herkunft nicht; prüfe das Etikett.";
 "vegan_reason_unconfirmed_ingredients" = "Herkunft nicht bestätigt für: %@; prüfe das Etikett.";
+"vegan_reason_text_plant_ingredients" = "Alle Zutaten im Text sind pflanzlich oder neutral (Richtwert, noch nicht von Open Food Facts eingestuft).";
 "vegan_reason_vegan_seal" = "Veganes Siegel in Open Food Facts registriert.";
 "vegan_reason_meat_category" = "Kategorie für Fleischersatz in Open Food Facts registriert.";
 "vegan_reason_additive_animal" = "Ursache: %@ (Zusatzstoff tierischen Ursprungs laut Katalog).";

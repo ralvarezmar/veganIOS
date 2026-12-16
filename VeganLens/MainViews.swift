@@ -2158,6 +2158,8 @@ func veganReasonText(_ reason: VeganReason?) -> String? {
         reasonText = L("vegan_reason_unverified_non_vegan_tag")
     case .unconfirmedIngredients:
         reasonText = String(format: L("vegan_reason_unconfirmed_ingredients"), evidenceWithRemainder)
+    case .textPlantIngredients:
+        reasonText = L("vegan_reason_text_plant_ingredients")
     }
     guard reasonNeedsOriginHint(reason.source, evidenceCount: reason.evidence.count) else {
         return reasonText

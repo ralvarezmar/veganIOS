@@ -64,6 +64,7 @@ final class VeganAnalyzerCorpusTests: XCTestCase {
         case "sealConflict": return .sealConflict
         case "unverifiedNonVeganTag": return .unverifiedNonVeganTag
         case "unconfirmedIngredients": return .unconfirmedIngredients
+        case "textPlantIngredients": return .textPlantIngredients
         default: fatalError("Unknown corpus reason source: \(value)")
         }
     }

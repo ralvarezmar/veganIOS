@@ -54,6 +54,7 @@ enum VeganReasonSource: Equatable, CaseIterable {
     case sealConflict
     case unverifiedNonVeganTag
     case unconfirmedIngredients
+    case textPlantIngredients
 }
 
 struct VeganReason: Equatable {
@@ -81,7 +82,7 @@ struct VeganAnalysis {
         switch reason?.source {
         case .structuredNonVeganIngredient, .structuredVeganIngredient, .veganSeal:
             return .high
-        case .heuristicText, .unverifiedNonVeganTag, .additiveUncertain:
+        case .heuristicText, .unverifiedNonVeganTag, .additiveUncertain, .unconfirmedIngredients, .textPlantIngredients:
             return .low
         default:
             return heuristic ? .low : .medium
@@ -332,7 +333,8 @@ func analyzeVegan(
     let fullyClassified = actualIngredients.allSatisfy { !$0.name.isEmpty && $0.status == "yes" }
     let classifiedNames = Set(actualIngredients.map { ingredientKey($0.name) })
     let realTextLabels = parts.real.compactMap { cleanFoodFactsLabel($0) }
-    let uncoveredLabels = ingredientTextLabels(parts.real).filter { !classifiedNames.contains(ingredientKey($0)) }
+    let textLabels = ingredientTextLabels(parts.real)
+    let uncoveredLabels = textLabels.filter { !classifiedNames.contains(ingredientKey($0)) }
     var unconfirmedKeys = Set<String>()
     let unconfirmedIngredients = (
         actualIngredients.filter { $0.status != "yes" && !$0.hasSubIngredients }.map(\.name) + uncoveredLabels
@@ -443,6 +445,9 @@ func analyzeVegan(
                 )
             )
         }
+        if hasText && actualIngredients.isEmpty && !textLabels.isEmpty && unconfirmedIngredients.isEmpty {
+            return (.vegan, VeganReason(source: .textPlantIngredients))
+        }
         if hasText && !unconfirmedIngredients.isEmpty {
             return (.maybe, VeganReason(source: .unconfirmedIngredients, evidence: unconfirmedIngredients))
         }
@@ -460,6 +465,7 @@ func analyzeVegan(
         doubtfulIngredients: status == .vegan ? [] : uncertain,
         heuristic: reason?.source == .heuristicText ||
             reason?.source == .unconfirmedIngredients ||
+            reason?.source == .textPlantIngredients ||
             (reason?.source == .flavourDairyName && structuredDairyFlavourIngredients.isEmpty),
         reason: reason,
         hasIngredientData: hasIngredientData

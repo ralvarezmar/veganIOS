@@ -514,6 +514,15 @@ final class VeganAnalyzerTests: XCTestCase {
         XCTAssertEqual(analysis.reason?.evidence, ["Vollmilchpulver"])
     }
 
+    func testTextOnlyPlantIngredientsAreVeganAndUnknownOnesAreNamed() {
+        let plant = analyzeVegan(ingredientsAnalysisTags: nil, ingredients: nil, ingredientsText: "Zutaten: Weizenmehl, Zucker, Salz")
+        XCTAssertTrue(isStatus(plant.status, .vegan))
+        XCTAssertEqual(plant.reason?.source, .textPlantIngredients)
+        XCTAssertTrue(plant.heuristic)
+        let unknown = analyzeVegan(ingredientsAnalysisTags: nil, ingredients: nil, ingredientsText: "Zutaten: Weizenmehl, Mischung")
+        XCTAssertEqual(unknown.reason, VeganReason(source: .unconfirmedIngredients, evidence: ["Mischung"]))
+    }
+
     func testUnconfirmedIngredientsAreNamedInTheReason() {
         let water = OffIngredient(text: "water", vegan: "yes", vegetarian: nil)
         let analysis = analyzeVegan(ingredientsAnalysisTags: nil, ingredients: [water], ingredientsText: "water, mixture")

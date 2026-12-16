@@ -11,7 +11,7 @@ versión para que App Store Connect pueda ofrecer notas en los dos idiomas.
 ## [Sin publicar]
 
 ### Cambiado
-- Análisis de ingredientes: los títulos de producto, los encabezados "Ingredientes:", la información nutricional y los porcentajes del texto de ingredientes ya no dejan un producto como "origen incierto", y se reconocen más ingredientes vegetales (naranja, canela, palma, nueces, almendras, vainillina…). Cuando aún no se puede confirmar el origen de un ingrediente, el motivo lo nombra.
+- Análisis de ingredientes: los títulos de producto, los encabezados "Ingredientes:", la información nutricional y los porcentajes del texto de ingredientes ya no dejan un producto como "origen incierto", y se reconocen más ingredientes vegetales (naranja, canela, palma, nueces, almendras, vainillina…). Cuando aún no se puede confirmar el origen de un ingrediente, el motivo lo nombra. Los productos que solo tienen texto de ingredientes, sin clasificación de Open Food Facts, salen como veganos (orientativo) si todos sus ingredientes son vegetales o neutros.
 
 ## [2.0.7 (92)] - 2026-12-11
 
