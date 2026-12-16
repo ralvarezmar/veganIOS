@@ -21,7 +21,7 @@ final class VeganAnalyzerTests: XCTestCase {
         )
 
         XCTAssertTrue(analysis.hasIngredientData)
-        XCTAssertTrue(isStatus(analysis.status, .maybe))
+        XCTAssertTrue(isStatus(analysis.status, .vegan))
     }
 
     func testDecisiveVeganTagReturnsVegan() {
@@ -254,15 +254,25 @@ final class VeganAnalyzerTests: XCTestCase {
         XCTAssertEqual(detectAnimalIngredients("<b>lait</b>, sucre").count, 1)
     }
 
-    func testUnknownIngredientTextWithoutAnimalTermsBecomesMaybeHeuristic() {
+    func testPlantOnlyIngredientTextBecomesVeganHeuristic() {
         let analysis = analyzeVegan(
             ingredientsAnalysisTags: nil,
             ingredients: nil,
             ingredientsText: "Zutaten: Weizenmehl, Zucker, Salz"
         )
 
-        XCTAssertTrue(isStatus(analysis.status, .maybe))
+        XCTAssertTrue(isStatus(analysis.status, .vegan))
         XCTAssertTrue(analysis.heuristic)
+        XCTAssertEqual(analysis.reason?.source, .textPlantIngredients)
+
+        let unknown = analyzeVegan(
+            ingredientsAnalysisTags: nil,
+            ingredients: nil,
+            ingredientsText: "Zutaten: Weizenmehl, Mischung"
+        )
+        XCTAssertTrue(isStatus(unknown.status, .maybe))
+        XCTAssertEqual(unknown.reason?.source, .unconfirmedIngredients)
+        XCTAssertEqual(unknown.reason?.evidence, ["Mischung"])
     }
 
     func testDairyNamedFlavoursAreReportedAsDoubtful() {
@@ -512,6 +522,47 @@ final class VeganAnalyzerTests: XCTestCase {
 
         XCTAssertEqual(analysis.reason?.source, .heuristicText)
         XCTAssertEqual(analysis.reason?.evidence, ["Vollmilchpulver"])
+    }
+
+    func testTextOnlyPlantIngredientsAreVeganAndUnknownOnesAreNamed() {
+        let plant = analyzeVegan(ingredientsAnalysisTags: nil, ingredients: nil, ingredientsText: "Zutaten: Weizenmehl, Zucker, Salz")
+        XCTAssertTrue(isStatus(plant.status, .vegan))
+        XCTAssertEqual(plant.reason?.source, .textPlantIngredients)
+        XCTAssertTrue(plant.heuristic)
+        let unknown = analyzeVegan(ingredientsAnalysisTags: nil, ingredients: nil, ingredientsText: "Zutaten: Weizenmehl, Mischung")
+        XCTAssertEqual(unknown.reason, VeganReason(source: .unconfirmedIngredients, evidence: ["Mischung"]))
+    }
+
+    func testUnconfirmedIngredientsAreNamedInTheReason() {
+        let water = OffIngredient(text: "water", vegan: "yes", vegetarian: nil)
+        let analysis = analyzeVegan(ingredientsAnalysisTags: nil, ingredients: [water], ingredientsText: "water, mixture")
+
+        XCTAssertTrue(isStatus(analysis.status, .maybe))
+        XCTAssertEqual(analysis.reason, VeganReason(source: .unconfirmedIngredients, evidence: ["Mixture"]))
+    }
+
+    func testPlantBasedTextPartsAndParentsWithClassifiedChildrenConfirmVegan() {
+        let structured = [
+            OffIngredient(text: "harina de trigo", vegan: "yes", vegetarian: nil),
+            OffIngredient(
+                text: "emulgente",
+                vegan: nil,
+                vegetarian: nil,
+                ingredients: [OffIngredient(text: "lecitina de soja", vegan: "yes", vegetarian: nil)]
+            )
+        ]
+        let text = "Galleta: Ingredientes: harina de trigo, canela, emulgente (lecitina de soja). " +
+            "Información nutricional: grasas: 29g. Mixture"
+        let analysis = analyzeVegan(ingredientsAnalysisTags: nil, ingredients: structured, ingredientsText: text)
+
+        XCTAssertTrue(isStatus(analysis.status, .vegan))
+        XCTAssertEqual(ingredientTextLabels(["Pan: Ingredientes: harina", " 20%", " sal"]), ["Harina", "Sal"])
+        let withUnknown = analyzeVegan(
+            ingredientsAnalysisTags: nil,
+            ingredients: structured,
+            ingredientsText: "harina de trigo, compuesto, emulgente (lecitina de soja)"
+        )
+        XCTAssertEqual(withUnknown.reason, VeganReason(source: .unconfirmedIngredients, evidence: ["Compuesto"]))
     }
 }
 

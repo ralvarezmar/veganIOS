@@ -9,6 +9,14 @@ version so that App Store Connect can provide notes in both languages.
 ## [Unreleased]
 
 ### Added
+- "Wrong verdict?" button on the product page: it shares a ready-made report with the barcode, the verdict, its reason and the ingredients, so wrong verdicts can be fixed with real cases.
+
+### Changed
+- Ingredient analysis: product titles, "Ingredients:" headings, nutrition facts and percentages in the ingredient text no longer leave a product as "uncertain origin", and more plant ingredients are recognised (orange, cinnamon, palm, walnuts, almonds, vanillin…). When an ingredient's origin still cannot be confirmed, the reason now names it. Products with only an ingredient text and no Open Food Facts classification are shown as vegan (indicative) when every ingredient is plant-based or neutral.
+
+## [2.0.7 (92)] - 2026-12-11
+
+### Added
 - B12 reminder: a "Taken it ✅" button on the notification and an "I took it today" button in Statistics, which also shows your current and best streak. If you have already marked it, that day’s reminder is skipped.
 
 ## [2.0.6 (91)] - 2026-12-09

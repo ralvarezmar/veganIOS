@@ -152,12 +152,19 @@ private struct PhotoHeaderMatch {
     let languages: Set<String>
 }
 
+private let photoEndMarkerPattern = #"(?i)(informaci[oó]n nutricional|informa[cç][aã]o nutricional|valeurs? nutritionnelles?|n[aä]hrwerte|valori nutrizionali|nutrition information|nutrition facts|best before|conservar|consumir preferentemente|mindestens haltbar|zu verbrauchen bis|à consommer|a consommer|da consumarsi|validade|peso neto|poids net|net weight|nettogewicht|peso netto|\b\d+\s*(?:kj|kcal)\b)"#
+private let nonIngredientTextRegex = try! NSRegularExpression(pattern: photoEndMarkerPattern)
+
+func isNonIngredientText(_ text: String) -> Bool {
+    nonIngredientTextRegex.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) != nil
+}
+
 private func extractPhotoIngredientSection(
     _ text: String,
     preferredLanguage: String?
 ) -> PhotoIngredientSection {
     let headerPattern = #"(?i)(?<!\p{L})(ingredientes|ingredients|ingrédients|ingredienti|zutaten|inhaltsstoffe|composición|composicion|composition|composizione|composição|composicao)(?!\p{L})\s*:?\s*"#
-    let markerPattern = #"(?i)(informaci[oó]n nutricional|informa[cç][aã]o nutricional|valeurs? nutritionnelles?|n[aä]hrwerte|valori nutrizionali|nutrition information|nutrition facts|best before|conservar|consumir preferentemente|mindestens haltbar|zu verbrauchen bis|à consommer|a consommer|da consumarsi|validade|peso neto|poids net|net weight|nettogewicht|peso netto|\b\d+\s*(?:kj|kcal)\b)"#
+    let markerPattern = photoEndMarkerPattern
     guard let headerRegex = try? NSRegularExpression(pattern: headerPattern),
           let markerRegex = try? NSRegularExpression(pattern: markerPattern) else {
         return PhotoIngredientSection(
@@ -218,112 +225,15 @@ private func extractPhotoIngredientSection(
     )
 }
 
-private let photoPlantSourceLexemes: Set<String> = [
-    "agua", "water", "wasser", "eau", "acqua",
-    "sal", "salt", "salz", "sel", "sale",
-    "azucar", "sugar", "zucker", "sucre", "zucchero", "acucar",
-    "harina", "flour", "mehl", "weizenmehl", "farine", "farina",
-    "trigo", "wheat", "weizen", "ble", "grano", "frumento",
-    "arroz", "rice", "reis", "riz", "riso",
-    "maiz", "corn", "mais",
-    "avena", "oat", "oats", "hafer", "avoine", "aveia",
-    "centeno", "rye", "roggen", "seigle", "segale", "centeio",
-    "cebada", "barley", "gerste", "orge", "orzo", "cevada",
-    "almidon", "starch", "starke", "amidon", "amido",
-    "aceite", "oil", "oleo", "ol", "oel", "huile", "olio",
-    "girasol", "sunflower", "sonnenblume", "tournesol", "girasole", "girassol",
-    "oliva", "olive", "aceituna", "azeitona", "granada", "pomegranate", "granatapfel",
-    "melograno", "grenade", "zumo", "juice", "saft", "jus", "succo", "suco",
-    "canola", "colza", "rapeseed", "raps",
-    "coco", "coconut", "kokos", "cocco",
-    "soja", "soy", "soya",
-    "cacahuete", "peanut", "erdnuss", "arachide", "amendoim",
-    "almendra", "almond", "mandel", "amande", "mandorla",
-    "anacardo", "cashew", "anacard", "noix de cajou",
-    "avellana", "hazelnut", "haselnuss", "noisette", "nocciola",
-    "nuez", "walnut", "walnuss", "noix", "noce",
-    "pistacho", "pistachio", "pistazie", "pistache", "pistacchio",
-    "cacao", "cocoa", "kakao",
-    "chocolate", "chocolat", "cioccolato",
-    "levadura", "yeast", "hefe", "levure", "lievito", "fermento",
-    "vinagre", "vinegar", "essig", "vinaigre", "aceto",
-    "tomate", "tomato", "tomaten", "pomodoro",
-    "patata", "potato", "kartoffel", "pomme de terre", "patate",
-    "cebolla", "onion", "zwiebel", "oignon", "cipolla", "cebola",
-    "ajo", "garlic", "knoblauch", "ail", "aglio", "alho",
-    "zanahoria", "carrot", "karotte", "carotte", "carota", "cenoura",
-    "pimiento", "bell pepper", "paprika", "poivron", "peperone", "pimento",
-    "guisante", "pea", "erbse", "pois", "pisello", "ervilha",
-    "lenteja", "lentil", "linse", "lentille", "lenticchia", "lentilha",
-    "garbanzo", "chickpea", "kichererbse", "pois chiche", "cece", "grao",
-    "frijol", "bean", "bohne", "haricot", "fagiolo", "feijao",
-    "manteca de cacao", "cocoa butter", "kakaobutter", "beurre de cacao",
-    "burro di cacao", "manteiga de cacau",
-    "malta", "malt", "malz", "malto", "malte",
-    "semola", "semolina", "griess", "semoule",
-    "salvado", "bran", "kleie", "son", "crusca", "farelo",
-    "dextrosa", "dextrose", "dextrosio",
-    "glucosa", "glucose", "glukose", "glucosio", "glicose",
-    "jarabe", "syrup", "sirup", "sirop", "sciroppo", "xarope",
-    "sirope", "fibra", "fiber", "faser", "fibre",
-    "maltodextrina", "maltodextrin", "maltodextrine", "maltodestrina",
-    "bicarbonato", "bicarbonate", "natriumbicarbonat",
-    "carbonato", "carbonate", "karbonat",
-    "acido citrico", "citric acid", "zitronensaure", "acide citrique",
-    "acido ascorbico", "ascorbic acid", "ascorbinsaure", "acide ascorbique",
-    "citrato", "citrate", "citrat",
-    "celulosa", "cellulose", "zellulose",
-    "pectina", "pectin", "pektin", "pectine",
-    "goma guar", "guar gum", "guarkernmehl", "gomme guar", "gomma di guar",
-    "dioxido de silicio", "silicon dioxide", "siliciumdioxid",
-    "dioxyde de silicium", "diossido di silicio",
-    "proteina de guisante", "pea protein", "erbsenprotein",
-    "proteine de pois", "proteina di pisello", "proteina de ervilha",
-    "proteina de soja", "soy protein", "sojaprotein",
-    "proteine de soja", "proteina di soia",
-    "agar", "tapioca", "quinoa",
-    "mijo", "millet", "hirse", "miglio", "milheto",
-    "espelta", "spelt", "dinkel", "epeautre", "farro",
-    "sesamo", "sesame", "sesam", "gergelim",
-    "lino", "flax", "lein", "lin", "linho",
-    "chia",
-    "xantana", "xanthan gum", "xanthangummi", "gomme xanthane",
-    "gomma xantana", "goma xantana",
-    "garrofin", "locust bean gum", "johannisbrotkernmehl",
-    "gomme de caroube", "gomma di carruba", "goma de alfarroba",
-    "vainilla", "vanilla", "vanille", "vaniglia", "baunilha",
-    "oregano", "basil", "basilikum", "basilic", "basilico", "manjericao",
-    "pimienta", "pepper", "pfeffer", "poivre", "pepe", "pimenta",
-    "extracto de vainilla", "vanilla extract", "vanilleextrakt",
-    "extrait de vanille", "estratto di vaniglia", "extrato de baunilha"
-]
+private let photoPlantSourceLexemes: Set<String> = Set(lexicon("plantNeutralLexemes"))
 
-private let photoFunctionDescriptorLexemes: Set<String> = [
-    "colorante", "colour", "color", "farbstoff", "colorant",
-    "acidulante", "acidity", "acido", "acid", "saure", "acide",
-    "regulador", "regulator", "regulateur", "regolatore",
-    "conservante", "preservative", "konservierung", "conservateur",
-    "antioxidante", "antioxidant", "antioxidans", "antioxydant", "antiossidante",
-    "emulgente", "emulsifier", "emulgator", "emulsifiant", "emulsionante",
-    "espesante", "thickener", "verdickungsmittel", "epaississant", "addensante",
-    "extracto", "extract", "extrakt", "extrait", "estratto",
-    "lecitina", "lecithin", "lecithine",
-    "fruta", "fruit", "obst", "fruits", "frutta",
-    "vegetal", "vegetable", "gemuse", "legume", "verdura", "hortalica",
-    "semilla", "seed", "samen", "graine", "seme",
-    "especia", "spice", "gewurz", "epice", "spezia", "especiaria",
-    "aroma", "flavor", "arome",
-    "backtriebmittel", "gasificante", "agente lievitante", "levedante",
-    "poudre a lever", "levure chimique", "raising agent"
-]
+private let photoFunctionDescriptorLexemes: Set<String> = Set(lexicon("functionDescriptorLexemes"))
 
-private let photoPlantContainmentLexemes: Set<String> = [
-    "salz", "zucker", "mehl", "sonnenblume"
-]
+private let photoPlantContainmentLexemes: Set<String> = Set(lexicon("plantNeutralContainsLexemes"))
 
-private let photoPlantPrefixLexemes: Set<String> = ["granatapfel"]
+private let photoPlantPrefixLexemes: Set<String> = Set(lexicon("plantNeutralPrefixLexemes"))
 
-private func cleanPhotoIngredientLabel(_ rawSegment: String) -> String? {
+func cleanPhotoIngredientLabel(_ rawSegment: String) -> String? {
     guard let cleaned = cleanFoodFactsLabel(rawSegment) else { return nil }
     let withoutQuantities = cleaned
         .replacingOccurrences(

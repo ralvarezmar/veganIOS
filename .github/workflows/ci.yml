@@ -25,6 +25,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Check shared VeganLens config copies
+        run: python3 scripts/check_shared_config.py
+
       - name: Check localization key parity
         run: |
           python3 - <<'PY'
@@ -213,9 +216,9 @@ jobs:
         if: always()
         run: |
           if [ -f build/xcodebuild-unit-tests.log ]; then
-            grep -Ei 'error:|failed|xctassert|assertion' build/xcodebuild-unit-tests.log |
-              grep -Evi 'passed|CoreData' |
-              head -n 10 |
+            grep -E ': error: |Test Case .* failed|Fatal error|crashed|unexpected exit|with [1-9][0-9]* failures?|Restarting after' build/xcodebuild-unit-tests.log |
+              grep -v CoreData |
+              head -n 40 |
               while IFS= read -r line; do
                 echo "::error title=iOS unit test failure::$line"
               done
