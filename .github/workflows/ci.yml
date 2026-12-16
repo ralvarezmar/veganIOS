@@ -216,9 +216,9 @@ jobs:
         if: always()
         run: |
           if [ -f build/xcodebuild-unit-tests.log ]; then
-            grep -Ei 'error:|failed|xctassert|assertion' build/xcodebuild-unit-tests.log |
-              grep -Evi 'passed|CoreData' |
-              head -n 10 |
+            grep -E ': error: |Test Case .* failed|Fatal error|crashed|unexpected exit|Executed [0-9]+ tests' build/xcodebuild-unit-tests.log |
+              grep -v CoreData |
+              head -n 40 |
               while IFS= read -r line; do
                 echo "::error title=iOS unit test failure::$line"
               done

@@ -32,7 +32,7 @@
     {
       "source": "tests/real_products.json",
       "path": "VeganLensTests/Resources/real_products.json",
-      "sha256": "bc35d2bc5d6afb4bddec6d68d8fd319792665e7d3ddf8e5be2a9b2b7e4854851"
+      "sha256": "7130ac36cc8ce883b1b730ab3f4553970bdf2a959ac51eca72dc1ed0500b3138"
     },
     {
       "source": "scripts/check_shared_config.py",
