@@ -3,9 +3,17 @@ import XCTest
 
 final class VeganAnalyzerCorpusTests: XCTestCase {
     func testSharedCorpusMatchesExpectedVerdicts() throws {
+        try assertCorpus("vegan_verdict_corpus")
+    }
+
+    func testRealProductsMatchTheWebVerdicts() throws {
+        try assertCorpus("real_products")
+    }
+
+    private func assertCorpus(_ resource: String) throws {
         let url = try XCTUnwrap(
             Bundle(for: type(of: self)).url(
-                forResource: "vegan_verdict_corpus",
+                forResource: resource,
                 withExtension: "json"
             )
         )

@@ -143,12 +143,7 @@ private let ingredientHeadingRegex = try! NSRegularExpression(
 let additiveCodeInTextRegex = try! NSRegularExpression(
     pattern: #"(?i)(?<![\p{L}\p{N}])e[\p{Zs}\t]*-?[\p{Zs}\t]*\d{3,4}[a-z]*(?![\p{L}\p{N}])"#
 )
-private let traceAliases: [[String]] = [
-    ["milk", "leche", "lait", "milch", "latte", "leite"],
-    ["egg", "eggs", "huevo", "huevos", "oeuf", "oeufs", "ei", "eier", "ovo", "ovos", "uovo", "uova"],
-    ["gelatin", "gelatine", "gelatina"],
-    ["whey", "molke", "suero de leche"]
-]
+private let traceAliases: [[String]] = lexiconGroups("traceAliases")
 
 private func regexRanges(_ regex: NSRegularExpression, in text: String) -> [Range<String.Index>] {
     regex.matches(in: text, range: NSRange(text.startIndex..., in: text)).compactMap { Range($0.range, in: text) }

@@ -1,0 +1,5 @@
+{
+  "__comment": "Sample of real Open Food Facts products with the verdict of the web analyzer. Refreshed by .github/workflows/refresh-real-products.yml; Android, iOS and web must return the same verdicts.",
+  "generatedAt": null,
+  "cases": []
+}

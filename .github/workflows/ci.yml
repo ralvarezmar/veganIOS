@@ -25,6 +25,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Check shared VeganLens config copies
+        run: python3 scripts/check_shared_config.py
+
       - name: Check localization key parity
         run: |
           python3 - <<'PY'
