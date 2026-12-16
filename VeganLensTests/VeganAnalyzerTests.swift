@@ -21,7 +21,7 @@ final class VeganAnalyzerTests: XCTestCase {
         )
 
         XCTAssertTrue(analysis.hasIngredientData)
-        XCTAssertTrue(isStatus(analysis.status, .maybe))
+        XCTAssertTrue(isStatus(analysis.status, .vegan))
     }
 
     func testDecisiveVeganTagReturnsVegan() {
@@ -254,15 +254,25 @@ final class VeganAnalyzerTests: XCTestCase {
         XCTAssertEqual(detectAnimalIngredients("<b>lait</b>, sucre").count, 1)
     }
 
-    func testUnknownIngredientTextWithoutAnimalTermsBecomesMaybeHeuristic() {
+    func testPlantOnlyIngredientTextBecomesVeganHeuristic() {
         let analysis = analyzeVegan(
             ingredientsAnalysisTags: nil,
             ingredients: nil,
             ingredientsText: "Zutaten: Weizenmehl, Zucker, Salz"
         )
 
-        XCTAssertTrue(isStatus(analysis.status, .maybe))
+        XCTAssertTrue(isStatus(analysis.status, .vegan))
         XCTAssertTrue(analysis.heuristic)
+        XCTAssertEqual(analysis.reason?.source, .textPlantIngredients)
+
+        let unknown = analyzeVegan(
+            ingredientsAnalysisTags: nil,
+            ingredients: nil,
+            ingredientsText: "Zutaten: Weizenmehl, Mischung"
+        )
+        XCTAssertTrue(isStatus(unknown.status, .maybe))
+        XCTAssertEqual(unknown.reason?.source, .unconfirmedIngredients)
+        XCTAssertEqual(unknown.reason?.evidence, ["Mischung"])
     }
 
     func testDairyNamedFlavoursAreReportedAsDoubtful() {
