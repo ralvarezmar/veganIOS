@@ -216,7 +216,7 @@ jobs:
         if: always()
         run: |
           if [ -f build/xcodebuild-unit-tests.log ]; then
-            grep -E ': error: |Test Case .* failed|Fatal error|crashed|unexpected exit|Executed [0-9]+ tests' build/xcodebuild-unit-tests.log |
+            grep -E ': error: |Test Case .* failed|Fatal error|crashed|unexpected exit|with [1-9][0-9]* failures?|Restarting after' build/xcodebuild-unit-tests.log |
               grep -v CoreData |
               head -n 40 |
               while IFS= read -r line; do
