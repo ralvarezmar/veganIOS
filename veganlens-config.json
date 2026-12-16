@@ -1,0 +1,43 @@
+{
+  "__comment": "Files synced from ralvarezmar/veganlens-config. Do not edit them here; scripts/check_shared_config.py fails in CI if they differ.",
+  "source": "ralvarezmar/veganlens-config",
+  "version": 1,
+  "commit": null,
+  "files": [
+    {
+      "source": "data/lexicons.json",
+      "path": "VeganLens/lexicons.json",
+      "sha256": "e95bb8c025f7e386eaf2e306e32c7cc8c025070e2608aaec6874572f1c971022"
+    },
+    {
+      "source": "data/additives.json",
+      "path": "VeganLens/additives.json",
+      "sha256": "46f60092658796afeaecaa530d868f02420e6c998cfb0a5a2a6b3467b995d12f"
+    },
+    {
+      "source": "data/ingredient_names.json",
+      "path": "VeganLens/ingredient_names.json",
+      "sha256": "06ea199ac6f605259e751ad899cf43a3e1912613990527648bf404f0d95cbdc4"
+    },
+    {
+      "source": "tests/vegan_verdict_corpus.json",
+      "path": "VeganLensTests/Resources/vegan_verdict_corpus.json",
+      "sha256": "5b2074ec67e7ebdc51ff50deabd38babaf6c2d52094bfd6bc10a76dd8316bd9b"
+    },
+    {
+      "source": "tests/vegan_photo_corpus.json",
+      "path": "VeganLensTests/Resources/vegan_photo_corpus.json",
+      "sha256": "31c786f2e8bd7591a0cd0ff9cd4707763e4763d0df86961ec178518bb411ce33"
+    },
+    {
+      "source": "tests/real_products.json",
+      "path": "VeganLensTests/Resources/real_products.json",
+      "sha256": "7130ac36cc8ce883b1b730ab3f4553970bdf2a959ac51eca72dc1ed0500b3138"
+    },
+    {
+      "source": "scripts/check_shared_config.py",
+      "path": "scripts/check_shared_config.py",
+      "sha256": "1c0e1ab816993a1553c32986dc8dba9eb00adef11db3857758f8f4cf4d33a794"
+    }
+  ]
+}

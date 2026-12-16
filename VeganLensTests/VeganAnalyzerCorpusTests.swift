@@ -3,9 +3,17 @@ import XCTest
 
 final class VeganAnalyzerCorpusTests: XCTestCase {
     func testSharedCorpusMatchesExpectedVerdicts() throws {
+        try assertCorpus("vegan_verdict_corpus")
+    }
+
+    func testRealProductsMatchTheWebVerdicts() throws {
+        try assertCorpus("real_products")
+    }
+
+    private func assertCorpus(_ resource: String) throws {
         let url = try XCTUnwrap(
             Bundle(for: type(of: self)).url(
-                forResource: "vegan_verdict_corpus",
+                forResource: resource,
                 withExtension: "json"
             )
         )
@@ -63,6 +71,8 @@ final class VeganAnalyzerCorpusTests: XCTestCase {
         case "tracesOnly": return .tracesOnly
         case "sealConflict": return .sealConflict
         case "unverifiedNonVeganTag": return .unverifiedNonVeganTag
+        case "unconfirmedIngredients": return .unconfirmedIngredients
+        case "textPlantIngredients": return .textPlantIngredients
         default: fatalError("Unknown corpus reason source: \(value)")
         }
     }

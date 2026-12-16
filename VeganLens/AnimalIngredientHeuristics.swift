@@ -6,95 +6,32 @@ enum AnimalLexemeMatchMode {
     case tokenContains
 }
 
-private let rawAnimalLexemeCatalog: Set<String> = [
-    "molke", "whey", "lactos", "laktos", "lactosuero",
-    "casein", "caseina", "kasein", "lactoglob", "lactalb",
-    "suero de leche", "queso", "cheese", "kase", "fromage", "formagg",
-    "parmesan", "parmigian", "mozzarella", "cheddar", "gouda", "emmental",
-    "ovoalbum", "ovoprodu", "miel", "honey", "honig", "miele",
-    "gelatin", "gelatina", "gelatine", "carne", "fleisch", "viande",
-    "jamon", "tocino", "panceta", "bacon", "speck", "schinken",
-    "pollo", "huhn", "poulet", "chicken", "cerdo", "schwein", "pork",
-    "porc", "ternera", "vacuno", "beef", "cordero", "lamb", "agnello",
-    "pavo", "pavos", "turkey", "chorizo", "salami", "wurst", "embutido",
-    "pescado", "poisson", "fisch", "atun", "thunfisch", "thon", "tuna",
-    "anchoa", "anchois", "sardin", "gamba", "camaron", "shrimp", "krill",
-    "krebstier", "molusco", "calamar", "pulpo", "marisco", "seafood",
-    "surimi", "salmon", "lachs", "saumon", "bacalao", "kabeljau", "trucha",
-    "forelle", "schmalz", "saindoux", "sebo", "tallow", "talg", "suif",
-    "lard", "lardo", "carmin", "karmin", "cochinill", "cochenill",
-    "cochineal", "e120", "carminico", "shellac", "schellack", "goma laca",
-    "e904", "albumin", "albumina", "lanolin", "lanolina", "cuajo", "rennet",
-    "presure", "labferment", "chitin", "quitina", "manteca de cerdo",
-    "cera de abeja", "beeswax", "bienenwachs", "cire d abeille", "e901",
-    "royal jelly", "jalea real", "gelee royale", "propolis", "milch", "milk",
-    "leche", "lait", "latte", "nata", "sahne", "cream", "creme", "panna",
-    "crema", "butter", "mantequilla", "beurre", "burro", "obers", "rahm"
-]
+private let rawAnimalLexemeCatalog: Set<String> = Set(lexicon("animalLexemes"))
+
+private let exactAnimalLexemes = Set(lexicon("exactAnimalLexemes"))
+private let prefixAnimalLexemes = Set(lexicon("prefixAnimalLexemes"))
 
 let animalLexemeModes = rawAnimalLexemeCatalog.reduce(into: [String: AnimalLexemeMatchMode]()) {
-    switch $1 {
-    case "tuna", "porc", "pavo", "pavos", "e120", "e901", "e904":
+    if exactAnimalLexemes.contains($1) {
         $0[$1] = .tokenExact
-    case "nata":
+    } else if prefixAnimalLexemes.contains($1) {
         $0[$1] = .tokenPrefix
-    default:
+    } else {
         $0[$1] = .tokenContains
     }
 }
 
-let ambiguousAnimalLexemes: Set<String> = [
-    "milch", "milk", "leche", "lait", "latte", "nata", "sahne", "cream",
-    "creme", "panna", "crema", "butter", "mantequilla", "beurre", "burro",
-    "obers", "rahm"
-]
+let ambiguousAnimalLexemes: Set<String> = Set(lexicon("ambiguousAnimalLexemes"))
 
-let flavourDescriptors: Set<String> = [
-    "aroma", "aromas", "aromat", "aromatizante", "aromatisant", "arome",
-    "aromes", "aromi", "aromen", "aromastoff", "sabor", "sabores",
-    "saborizante", "flavour", "flavor", "flavouring", "flavoring",
-    "geschmack", "gusto", "gout"
-]
+let flavourDescriptors: Set<String> = Set(lexicon("flavourDescriptors"))
 
-let degradableDairyLexemes: Set<String> = ambiguousAnimalLexemes.union([
-    "queso", "cheese", "kase", "fromage", "formagg", "parmesan", "parmigian",
-    "mozzarella", "cheddar", "gouda", "emmental"
-])
+let degradableDairyLexemes: Set<String> = ambiguousAnimalLexemes.union(lexicon("extraDegradableDairyLexemes"))
 
-let plantQualifiers = [
-    "coco", "coconut", "kokos", "almendra", "almend", "almond", "mandel", "amande",
-    "soja", "soy", "soya", "avena", "oat", "hafer", "avoine", "arroz", "rice", "reis",
-    "riz", "cacahuete", "cacahuet", "peanut", "erdnuss", "arachide", "cacao", "cocoa",
-    "kakao", "karite", "shea", "anacardo", "cashew", "avellana", "hazelnut", "haselnuss",
-    "nuez", "walnut", "nogal", "vegetal", "vegetale", "vegetabil", "pflanzlich", "vegan",
-    "tofu", "seitan", "oliva", "olive", "girasol", "sunflower", "sonnenblume", "tournesol",
-    "palma", "palm"
-]
+let plantQualifiers = lexicon("plantQualifiers")
 
-let eggTokens: Set<String> = [
-    "huevo", "huevos", "yema", "yemas", "ovoproducto", "egg", "eggs", "albumen",
-    "ovalbumin", "ei", "eier", "eigelb", "eiklar", "vollei", "volleipulver", "eipulver",
-    "trockenei", "huhnerei", "oeuf", "oeufs"
-]
+let eggTokens: Set<String> = Set(lexicon("eggTokens"))
 
-private let traceWarningMarkers = [
-    "puede contener", "podria contener", "pode conter", "podendo conter",
-    "trazas", "tracos", "vestigios", "restos de", "residuos de",
-    "may contain", "may also contain", "traces", "possible traces",
-    "produced in a facility", "manufactured in a facility",
-    "shared equipment", "made on equipment",
-    "peut contenir", "peut egalement contenir",
-    "presence eventuelle", "presence possible", "eventuellement present",
-    "traces eventuelles", "traces possibles", "contamination croisee",
-    "fabrique dans un atelier", "atelier qui utilise",
-    "kann spuren", "spuren", "kann enthalten", "kann auch enthalten",
-    "enthalt spuren", "eventuell",
-    "puo contenere", "potrebbe contenere", "tracce",
-    "tracce eventuali", "presenza accidentale",
-    "kan sporen", "sporen", "kan bevatten", "mogelijke sporen",
-    "eventual", "moze zawierac", "sladowe ilosci", "slady",
-    "cross contamination", "contaminacion cruzada"
-]
+private let traceWarningMarkers = lexicon("traceWarningMarkers")
 
 func detectAnimalIngredients(_ text: String) -> [String] {
     guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return [] }

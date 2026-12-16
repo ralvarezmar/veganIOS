@@ -280,6 +280,8 @@
 "vegan_reason_decisive_tag" = "Veredicto marcado directamente por Open Food Facts.";
 "vegan_reason_heuristic" = "Detectado en el texto de ingredientes: %@ (orientativo, no confirmado por Open Food Facts).";
 "vegan_reason_heuristic_uncertain" = "El texto de ingredientes no confirma el origen; revisa la etiqueta.";
+"vegan_reason_unconfirmed_ingredients" = "No se confirma el origen de: %@; revisa la etiqueta.";
+"vegan_reason_text_plant_ingredients" = "Todos los ingredientes del texto son de origen vegetal o neutro (orientativo, Open Food Facts aún no los ha clasificado).";
 "vegan_reason_vegan_seal" = "Sello vegano registrado en Open Food Facts.";
 "vegan_reason_meat_category" = "Categoría de sustituto de carne registrada en Open Food Facts.";
 "vegan_reason_additive_animal" = "Causa: %@ (aditivo de origen animal según el catálogo).";
@@ -859,3 +861,6 @@
 "medicine_uncertain_ingredient" = "Ingrediente declarado de origen incierto";
 "medicine_description_mentions" = "La descripción menciona: %1$@. Esto no confirma su presencia; revisa el prospecto.";
 "medicine_offline_search_error" = "Sin conexión. Conéctate para buscar medicamentos.";
+"report_wrong_verdict_action" = "¿Veredicto incorrecto?";
+"report_wrong_verdict_subject" = "Veredicto incorrecto en VeganLens";
+"report_wrong_verdict_template" = "Veredicto incorrecto en VeganLens\nProducto: %1$@ (%2$@)\nVeredicto: %3$@\nMotivo: %4$@\nIngredientes: %5$@\nVersión: %6$@\n\nQué está mal:";
