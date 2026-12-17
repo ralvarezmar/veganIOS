@@ -2,7 +2,7 @@
   "__comment": "Files synced from ralvarezmar/veganlens-config. Do not edit them here; scripts/check_shared_config.py fails in CI if they differ.",
   "source": "ralvarezmar/veganlens-config",
   "version": 1,
-  "commit": null,
+  "commit": "c017d784c43f9c03c5af76915eefb7d3ef328f01",
   "files": [
     {
       "source": "data/lexicons.json",
@@ -22,7 +22,7 @@
     {
       "source": "tests/vegan_verdict_corpus.json",
       "path": "VeganLensTests/Resources/vegan_verdict_corpus.json",
-      "sha256": "5b2074ec67e7ebdc51ff50deabd38babaf6c2d52094bfd6bc10a76dd8316bd9b"
+      "sha256": "4c5a9c6d28e344965fcdcbbf06e0741890cc9eb162e8ed2c285a554c24e4e89d"
     },
     {
       "source": "tests/vegan_photo_corpus.json",

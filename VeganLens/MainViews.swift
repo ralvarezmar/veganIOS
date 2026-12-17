@@ -1107,7 +1107,10 @@ struct ResultView: View {
                             analysis: veganAnalysis,
                             source: source,
                             fromCache: fromCache,
-                            cachedAt: cachedAt
+                            cachedAt: cachedAt,
+                            onReportWrongVerdict: {
+                                prepareWrongVerdictReport(product: product, analysis: veganAnalysis)
+                            }
                         )
 
                         ProductHeaderCard(product: product, barcode: barcode)
@@ -1163,15 +1166,6 @@ struct ResultView: View {
                             }
                             .buttonStyle(.bordered)
                         }
-
-                        Button {
-                            prepareWrongVerdictReport(product: product, analysis: veganAnalysis)
-                        } label: {
-                            Label(L("report_wrong_verdict_action"), systemImage: "exclamationmark.bubble")
-                                .frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(.bordered)
-                        .accessibilityIdentifier("report-wrong-verdict")
 
                         ScoresCard(
                             product: product,
@@ -1910,6 +1904,7 @@ private struct VeganBannerView: View {
     let source: ProductSource
     let fromCache: Bool
     let cachedAt: Date?
+    var onReportWrongVerdict: (() -> Void)? = nil
     @AppStorage(AccessibilityPreferences.colorblindPaletteKey) private var colorblindSafePalette = false
     @State private var detailsExpanded = false
 
@@ -1933,6 +1928,7 @@ private struct VeganBannerView: View {
 
                 }
             }
+            .padding(.trailing, onReportWrongVerdict == nil ? 0 : 36)
 
             Text(explanation)
                 .appFont(.subheadline)
@@ -2007,6 +2003,21 @@ private struct VeganBannerView: View {
                 confidence: veganConfidenceText(analysis.confidence)
             )
         )
+        .overlay(alignment: .topTrailing) {
+            if let onReportWrongVerdict {
+                Button(action: onReportWrongVerdict) {
+                    Image(systemName: "exclamationmark.circle")
+                        .appIconFont(size: 22, weight: .semibold)
+                        .foregroundStyle(spec.foreground)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .padding(6)
+                .accessibilityLabel(L("report_wrong_verdict_action"))
+                .accessibilityIdentifier("report-wrong-verdict")
+            }
+        }
     }
 
     private var bannerSpec: VeganBannerSpec {
