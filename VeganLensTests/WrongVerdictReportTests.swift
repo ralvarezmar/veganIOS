@@ -18,4 +18,14 @@ final class WrongVerdictReportTests: XCTestCase {
         }
         XCTAssertFalse(report.contains("FINAL"))
     }
+
+    func testMailURLIsAddressedToTheReportInboxAndEncodesTheReport() throws {
+        let url = try XCTUnwrap(wrongVerdictMailURL(subject: "Veredicto incorrecto", body: "Sal & azúcar + agua\nFin"))
+        let components = try XCTUnwrap(URLComponents(url: url, resolvingAgainstBaseURL: false))
+
+        XCTAssertEqual(components.scheme, "mailto")
+        XCTAssertEqual(components.path, "r.alvarezmar@gmail.com")
+        XCTAssertEqual(components.queryItems?.first { $0.name == "subject" }?.value, "Veredicto incorrecto")
+        XCTAssertEqual(components.queryItems?.first { $0.name == "body" }?.value, "Sal & azúcar + agua\nFin")
+    }
 }

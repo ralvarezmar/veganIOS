@@ -224,6 +224,26 @@ func traceParts(_ text: String) -> IngredientTraceParts {
     return IngredientTraceParts(real: real, traces: traces)
 }
 
+// Drops "Ingredients:" headings, the product title before them and nutrition facts that Open Food Facts parsed as
+// ingredients. Ingredients classified as animal or doubtful are always kept.
+private func withoutNonIngredientEntries(_ items: [NormalizedIngredient]) -> [NormalizedIngredient] {
+    var kept: [NormalizedIngredient] = []
+    let isAnimal = { (item: NormalizedIngredient) in item.status == "no" || item.status == "maybe" }
+    var skippingNonIngredientText = false
+    for item in items {
+        if regex(bareIngredientHeadingRegex, matches: item.name) {
+            if !skippingNonIngredientText, let previous = kept.last, !isAnimal(previous) { kept.removeLast() }
+            skippingNonIngredientText = false
+            if !isAnimal(item) { continue }
+        } else if skippingNonIngredientText || isNonIngredientText(item.name) {
+            skippingNonIngredientText = true
+            if !isAnimal(item) { continue }
+        }
+        kept.append(item)
+    }
+    return kept
+}
+
 func ingredientTextLabels(_ realSegments: [String]) -> [String] {
     var labels: [String] = []
     var skippingNonIngredientText = false
@@ -295,7 +315,7 @@ func analyzeVegan(
 ) -> VeganAnalysis {
     let ingredientList = flattenIngredients(ingredients)
     let parts = traceParts(ingredientsText ?? "")
-    let normalizedIngredients = ingredientList.compactMap { ingredient -> NormalizedIngredient? in
+    let normalizedIngredients = withoutNonIngredientEntries(ingredientList.compactMap { ingredient -> NormalizedIngredient? in
         let name = cleanFoodFactsLabel(ingredient.text) ?? cleanFoodFactsLabel(ingredient.id) ?? ""
         guard !isIngredientConnector(name) else { return nil }
         return NormalizedIngredient(
@@ -304,7 +324,7 @@ func analyzeVegan(
             isTrace: isTraceIngredient(name, parts: parts),
             hasSubIngredients: !(ingredient.ingredients ?? []).isEmpty
         )
-    }
+    })
 
     let structuredDairyFlavourIngredients = normalizedIngredients
         .filter { $0.status == "no" && !$0.isTrace && containsDoubtfulFlavourIngredient($0.name) }
