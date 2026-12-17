@@ -10,6 +10,10 @@ versión para que App Store Connect pueda ofrecer notas en los dos idiomas.
 
 ## [Sin publicar]
 
+### Cambiado
+- "¿Veredicto incorrecto?" es ahora un botón pequeño con una exclamación dentro del veredicto, y abre la app de correo con el aviso dirigido a r.alvarezmar@gmail.com; si no hay app de correo, se abre el menú de compartir como antes.
+- Análisis de ingredientes: los títulos de producto, los encabezados "Ingredientes" y la información nutricional que Open Food Facts incluye como ingredientes ya no salen como ingredientes sin confirmar (por ejemplo "Ingredientes", "Por" o "valor energético").
+
 ## [2.0.8 (93)] - 2026-12-16
 
 ### Añadido

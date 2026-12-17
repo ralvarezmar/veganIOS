@@ -8,6 +8,10 @@ version so that App Store Connect can provide notes in both languages.
 
 ## [Unreleased]
 
+### Changed
+- "Wrong verdict?" is now a small exclamation-mark button inside the verdict, and it opens your email app with the report addressed to r.alvarezmar@gmail.com; if there is no email app, the share menu opens as before.
+- Ingredient analysis: product titles, "Ingredients" headings and nutrition facts that Open Food Facts lists as ingredients are no longer shown as unconfirmed ingredients (for example "Ingredientes", "Por" or "valor energético").
+
 ## [2.0.8 (93)] - 2026-12-16
 
 ### Added
