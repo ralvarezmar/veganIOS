@@ -10,6 +10,8 @@ versión para que App Store Connect pueda ofrecer notas en los dos idiomas.
 
 ## [Sin publicar]
 
+## [2.0.10 (95)] - 2026-12-28
+
 ### Añadido
 - Recordatorio de vitamina D en Ajustes: cada semana, cada 2 semanas o cada mes, con la hora y el día de la semana o del mes que elijas. En los meses más cortos avisa el último día. La notificación tiene un botón "Ya la he tomado ✅" que salta el aviso hasta el siguiente periodo.
 

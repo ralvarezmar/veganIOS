@@ -8,6 +8,8 @@ version so that App Store Connect can provide notes in both languages.
 
 ## [Unreleased]
 
+## [2.0.10 (95)] - 2026-12-28
+
 ### Added
 - Vitamin D reminder in Settings: every week, every 2 weeks or every month, with the time and the day of the week or month you choose. In shorter months it comes on the last day. The notification has a "Taken it ✅" button that skips the reminder until the next period.
 
