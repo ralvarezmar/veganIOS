@@ -24,6 +24,12 @@ struct SettingsView: View {
     @AppStorage(B12ReminderSettings.hourKey) private var b12ReminderHour = 9
     @AppStorage(B12ReminderSettings.minuteKey) private var b12ReminderMinute = 0
     @AppStorage(B12ReminderSettings.weekdaysKey) private var b12ReminderWeekdays = B12ReminderSettings.storedWeekdays()
+    @AppStorage(VitaminDReminderSettings.enabledKey) private var vitaminDEnabled = false
+    @AppStorage(VitaminDReminderSettings.hourKey) private var vitaminDHour = VitaminDReminderSettings.defaultHour
+    @AppStorage(VitaminDReminderSettings.minuteKey) private var vitaminDMinute = 0
+    @AppStorage(VitaminDReminderSettings.frequencyKey) private var vitaminDFrequency = VitaminDFrequency.weekly.rawValue
+    @AppStorage(VitaminDReminderSettings.weekdayKey) private var vitaminDWeekday = VitaminDReminderSettings.defaultWeekday
+    @AppStorage(VitaminDReminderSettings.dayOfMonthKey) private var vitaminDDayOfMonth = VitaminDReminderSettings.defaultDayOfMonth
 
     private let privacyURL = URL(string: "https://ralvarezmar.github.io/veganIOS/")!
 
@@ -138,6 +144,65 @@ struct SettingsView: View {
             }
 
             Section {
+                Toggle(L("vitamin_d_reminder_title"), isOn: $vitaminDEnabled)
+
+                DatePicker(
+                    L("b12_reminder_time"),
+                    selection: vitaminDTime,
+                    displayedComponents: [.hourAndMinute]
+                )
+
+                Picker(L("b12_reminder_frequency"), selection: $vitaminDFrequency) {
+                    ForEach(VitaminDFrequency.allCases) { frequency in
+                        Text(L(frequency.titleKey)).tag(frequency.rawValue)
+                    }
+                }
+
+                if vitaminDFrequency == VitaminDFrequency.monthly.rawValue {
+                    Stepper(
+                        String(format: L("vitamin_d_day_of_month"), vitaminDDayOfMonth),
+                        value: $vitaminDDayOfMonth,
+                        in: 1...31
+                    )
+                } else {
+                    Picker(L("b12_reminder_weekdays"), selection: $vitaminDWeekday) {
+                        ForEach(1...7, id: \.self) { isoWeekday in
+                            Text(vitaminDWeekdayName(isoWeekday)).tag(isoWeekday)
+                        }
+                    }
+                }
+            } footer: {
+                if vitaminDFrequency == VitaminDFrequency.monthly.rawValue {
+                    Text(L("vitamin_d_day_of_month_note"))
+                }
+            }
+            .onChange(of: vitaminDEnabled) { _, enabled in
+                guard enabled else {
+                    Task {
+                        await VitaminDReminderScheduler.removePendingReminders()
+                    }
+                    return
+                }
+                Task {
+                    let granted = (try? await UNUserNotificationCenter.current().requestAuthorization(
+                        options: [.alert, .sound]
+                    )) == true
+                    if granted {
+                        await VitaminDReminderScheduler.refresh()
+                    } else {
+                        await MainActor.run {
+                            vitaminDEnabled = false
+                        }
+                    }
+                }
+            }
+            .onChange(of: vitaminDHour) { _, _ in VitaminDReminderScheduler.refreshIfEnabled() }
+            .onChange(of: vitaminDMinute) { _, _ in VitaminDReminderScheduler.refreshIfEnabled() }
+            .onChange(of: vitaminDDayOfMonth) { _, _ in VitaminDReminderScheduler.refreshIfEnabled() }
+            .onChange(of: vitaminDFrequency) { _, _ in resetVitaminDAnchor() }
+            .onChange(of: vitaminDWeekday) { _, _ in resetVitaminDAnchor() }
+
+            Section {
                 NavigationLink {
                     StatsScreen()
                 } label: {
@@ -229,6 +294,35 @@ struct SettingsView: View {
             backupStatus = (try? result.get()) != nil ? L("backup_export_done") : L("backup_error")
             backupDocument = nil
         }
+    }
+
+    private var vitaminDTime: Binding<Date> {
+        Binding(
+            get: {
+                Calendar.current.date(
+                    bySettingHour: vitaminDHour,
+                    minute: vitaminDMinute,
+                    second: 0,
+                    of: Calendar.current.startOfDay(for: Date())
+                ) ?? Date()
+            },
+            set: { date in
+                let components = Calendar.current.dateComponents([.hour, .minute], from: date)
+                vitaminDHour = components.hour ?? vitaminDHour
+                vitaminDMinute = components.minute ?? vitaminDMinute
+            }
+        )
+    }
+
+    private func vitaminDWeekdayName(_ isoWeekday: Int) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = Locale(identifier: Bundle.main.preferredLocalizations.first ?? "es")
+        return calendar.standaloneWeekdaySymbols[isoWeekday % 7].localizedCapitalized
+    }
+
+    private func resetVitaminDAnchor() {
+        UserDefaults.standard.removeObject(forKey: VitaminDReminderSettings.anchorDayKey)
+        VitaminDReminderScheduler.refreshIfEnabled()
     }
 
     private var reminderTime: Binding<Date> {
