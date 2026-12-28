@@ -165,7 +165,7 @@ struct SettingsView: View {
                         in: 1...31
                     )
                 } else {
-                    Picker(L("b12_reminder_weekdays"), selection: $vitaminDWeekday) {
+                    Picker(L("vitamin_d_weekday"), selection: $vitaminDWeekday) {
                         ForEach(1...7, id: \.self) { isoWeekday in
                             Text(vitaminDWeekdayName(isoWeekday)).tag(isoWeekday)
                         }

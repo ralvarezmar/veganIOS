@@ -10,6 +10,9 @@ versión para que App Store Connect pueda ofrecer notas en los dos idiomas.
 
 ## [Sin publicar]
 
+### Corregido
+- Ajustes: el recordatorio de vitamina D mostraba "b12_reminder_frequency" en lugar de "Cada cuánto", y las opciones de vibración y sonido del escáner salían con su nombre interno. El selector de día de la vitamina D se llama ahora "Día de la semana".
+
 ## [2.0.10 (95)] - 2026-12-28
 
 ### Añadido
