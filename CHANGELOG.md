@@ -8,6 +8,8 @@ version so that App Store Connect can provide notes in both languages.
 
 ## [Unreleased]
 
+## [2.0.11 (96)] - 2026-12-28
+
 ### Fixed
 - Settings: the vitamin D reminder showed "b12_reminder_frequency" instead of "How often", and the scanner vibration and sound options showed their internal names. The vitamin D day picker is now labelled "Day of the week".
 
