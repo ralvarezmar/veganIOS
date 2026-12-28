@@ -10,6 +10,11 @@ versión para que App Store Connect pueda ofrecer notas en los dos idiomas.
 
 ## [Sin publicar]
 
+### Añadido
+- Recordatorio de vitamina D en Ajustes: cada semana, cada 2 semanas o cada mes, con la hora y el día de la semana o del mes que elijas. En los meses más cortos avisa el último día. La notificación tiene un botón "Ya la he tomado ✅" que salta el aviso hasta el siguiente periodo.
+
+## [2.0.9 (94)] - 2026-12-17
+
 ### Cambiado
 - "¿Veredicto incorrecto?" es ahora un botón pequeño con una exclamación dentro del veredicto, y abre la app de correo con el aviso dirigido a r.alvarezmar@gmail.com; si no hay app de correo, se abre el menú de compartir como antes.
 - Análisis de ingredientes: los títulos de producto, los encabezados "Ingredientes" y la información nutricional que Open Food Facts incluye como ingredientes ya no salen como ingredientes sin confirmar (por ejemplo "Ingredientes", "Por" o "valor energético").

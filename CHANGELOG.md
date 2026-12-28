@@ -8,6 +8,11 @@ version so that App Store Connect can provide notes in both languages.
 
 ## [Unreleased]
 
+### Added
+- Vitamin D reminder in Settings: every week, every 2 weeks or every month, with the time and the day of the week or month you choose. In shorter months it comes on the last day. The notification has a "Taken it ✅" button that skips the reminder until the next period.
+
+## [2.0.9 (94)] - 2026-12-17
+
 ### Changed
 - "Wrong verdict?" is now a small exclamation-mark button inside the verdict, and it opens your email app with the report addressed to r.alvarezmar@gmail.com; if there is no email app, the share menu opens as before.
 - Ingredient analysis: product titles, "Ingredients" headings and nutrition facts that Open Food Facts lists as ingredients are no longer shown as unconfirmed ingredients (for example "Ingredientes", "Por" or "valor energético").

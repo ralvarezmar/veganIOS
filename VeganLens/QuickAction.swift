@@ -29,8 +29,14 @@ final class VeganLensAppDelegate: NSObject, UIApplicationDelegate, UNUserNotific
         _ center: UNUserNotificationCenter,
         didReceive response: UNNotificationResponse
     ) async {
-        guard response.actionIdentifier == B12ReminderSettings.takenActionIdentifier else { return }
-        await B12ReminderScheduler.markTakenToday()
+        switch response.actionIdentifier {
+        case B12ReminderSettings.takenActionIdentifier:
+            await B12ReminderScheduler.markTakenToday()
+        case VitaminDReminderSettings.takenActionIdentifier:
+            await VitaminDReminderScheduler.markTakenToday()
+        default:
+            break
+        }
     }
 
     func application(
