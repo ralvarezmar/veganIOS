@@ -622,6 +622,12 @@
 "b12_reminder_time" = "Hora";
 "b12_reminder_weekdays" = "Dias da semana";
 "vitamin_d_reminder_title" = "Lembrete de vitamina D";
+"b12_reminder_frequency" = "Frequência";
+"scanner_feedback_title" = "Resposta do scanner";
+"scanner_haptics_title" = "Vibração ao detetar";
+"scanner_sound_title" = "Som ao detetar";
+"scanner_feedback_description" = "Escolha se pretende vibração e som opcionais quando um código for detetado automaticamente.";
+"vitamin_d_weekday" = "Dia da semana";
 "vitamin_d_notification_title" = "Vitamina D";
 "vitamin_d_frequency_weekly" = "Toda semana";
 "vitamin_d_frequency_biweekly" = "A cada 2 semanas";
