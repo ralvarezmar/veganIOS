@@ -60,6 +60,14 @@ jobs:
                   errors = True
                   print(f"{directory}: missing={missing or '<none>'}; extra={extra or '<none>'}")
 
+          call = re.compile(r'\bLF?\(\s*"((?:[^"\\]|\\.)+)"')
+          for source in sorted(Path("VeganLens").rglob("*.swift")):
+              for key in sorted(set(call.findall(source.read_text(encoding="utf-8")))):
+                  if "\\(" in key or key in expected:
+                      continue
+                  errors = True
+                  print(f"{source}: L(\"{key}\") has no translation")
+
           if errors:
               sys.exit("Localization key parity check failed")
           print(
