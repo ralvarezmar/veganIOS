@@ -711,6 +711,20 @@ jobs:
                   "--pretty=format:%s",
               )
 
+          def strip_emoji(text):
+              # App Store Connect rejects emoji in whatsNew with HTTP 409 INVALID_CHARACTERS.
+              text = re.sub(
+                  "[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\uFE0F\u200D]",
+                  "",
+                  str(text),
+              )
+              lines = []
+              for line in text.splitlines():
+                  line = re.sub(r"[ \t]+", " ", line)
+                  line = re.sub(r" +([\"”])(?=[\s.,;:)]|$)", r"\1", line)
+                  lines.append(line.rstrip())
+              return "\n".join(lines).strip()
+
           def changelog_notes(path, unpublished_heading, empty_notes):
               changelog = Path(path)
               notes = ""
@@ -763,8 +777,9 @@ jobs:
                           flush=True,
                       )
 
+              notes = strip_emoji(notes)
               if not notes:
-                  notes = commit_notes()
+                  notes = strip_emoji(commit_notes())
               if not notes:
                   notes = empty_notes
               return notes[:4000].strip()
@@ -1311,6 +1326,20 @@ jobs:
                   return text[:MAX_WHATS_NEW_LENGTH]
               return candidate[:boundary].rstrip()
 
+          def strip_emoji(text):
+              # App Store Connect rejects emoji in whatsNew with HTTP 409 INVALID_CHARACTERS.
+              text = re.sub(
+                  "[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\uFE0F\u200D]",
+                  "",
+                  str(text),
+              )
+              lines = []
+              for line in text.splitlines():
+                  line = re.sub(r"[ \t]+", " ", line)
+                  line = re.sub(r" +([\"”])(?=[\s.,;:)]|$)", r"\1", line)
+                  lines.append(line.rstrip())
+              return "\n".join(lines).strip()
+
           def sanitize_notes(text):
               lines = []
               for raw_line in str(text).splitlines():
@@ -1325,7 +1354,7 @@ jobs:
                   elif line.startswith("- "):
                       line = f"• {line[2:].strip()}"
                   lines.append(line)
-              return truncate_notes("\n".join(lines).strip())
+              return truncate_notes(strip_emoji("\n".join(lines)))
 
           def changelog_notes(path):
               path = Path(path)
