@@ -182,7 +182,10 @@ enum B12ReminderScheduler {
             intentIdentifiers: [],
             options: []
         )
-        UNUserNotificationCenter.current().setNotificationCategories([category])
+        UNUserNotificationCenter.current().setNotificationCategories([
+            category,
+            VitaminDReminderScheduler.notificationCategory(),
+        ])
     }
 
     @discardableResult

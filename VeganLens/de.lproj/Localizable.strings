@@ -621,6 +621,17 @@
 "favorite_update_notification_multiple" = "Das Urteil hat sich bei %d deiner Favoriten geändert.";
 "b12_reminder_time" = "Zeit";
 "b12_reminder_weekdays" = "Wochentage";
+"vitamin_d_reminder_title" = "Vitamin-D-Erinnerung";
+"vitamin_d_notification_title" = "Vitamin D";
+"vitamin_d_frequency_weekly" = "Jede Woche";
+"vitamin_d_frequency_biweekly" = "Alle 2 Wochen";
+"vitamin_d_frequency_monthly" = "Jeden Monat";
+"vitamin_d_day_of_month" = "Tag im Monat: %d";
+"vitamin_d_day_of_month_note" = "In kürzeren Monaten kommt die Erinnerung am letzten Tag.";
+"vitamin_d_reminder_message_1" = "Heute ist Vitamin-D-Tag. Die Sonne durchs Fenster zählt nicht. ☀️";
+"vitamin_d_reminder_message_2" = "Deine Knochen erinnern dich: Heute ist Vitamin-D-Tag. 🦴";
+"vitamin_d_reminder_message_3" = "Vitamin D: eine Portion Sonne, die in eine Kapsel passt. 💊";
+"vitamin_d_reminder_message_4" = "Weder der Winter noch das Büro geben dir Vitamin D. Nimm es. 🌥️";
 
 "history_count_label" = "%d von %d gespeicherten Scans";
 "filter_verdict_vegan" = "Geeignet";
