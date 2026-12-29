@@ -4,6 +4,7 @@ import UniformTypeIdentifiers
 
 struct SettingsView: View {
     @AppStorage(ScannerPreferences.simpleResultsKey) private var simpleResults = false
+    @AppStorage(AllergenPreferences.selectedKeysKey) private var selectedAllergenStorage = ""
     @State private var showingMascotGallery = false
     @State private var versionTapCount = 0
     @State private var lastVersionTap: Date?
@@ -11,13 +12,21 @@ struct SettingsView: View {
 
     var body: some View {
         List {
-            Section(L("settings_personalization")) {
+            Section(L("settings_allergens_section")) {
                 NavigationLink {
                     ProfileScreen()
                 } label: {
-                    SettingsLabel("settings_profile", "person.fill", .green)
+                    VStack(alignment: .leading, spacing: 4) {
+                        SettingsLabel("allergen_profile_title", "allergens", .green)
+                        Text(allergenSummary)
+                            .appFont(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                    .accessibilityElement(children: .combine)
                 }
                 .accessibilityIdentifier("settings-profile-row")
+            }
+            Section {
                 NavigationLink {
                     ScannerSettingsView()
                 } label: {
@@ -28,12 +37,6 @@ struct SettingsView: View {
                     }
                 }
                 .accessibilityIdentifier("settings-scanner-row")
-                NavigationLink {
-                    AppearanceSettingsView()
-                } label: {
-                    SettingsLabel("settings_appearance", "accessibility", .purple)
-                }
-                .accessibilityIdentifier("settings-appearance-row")
             }
             Section(L("settings_wellbeing")) {
                 NavigationLink {
@@ -56,6 +59,14 @@ struct SettingsView: View {
                     SettingsLabel("glossary_action", "book.fill", .brown)
                 }
                 .accessibilityIdentifier("glossary-row")
+            }
+            Section {
+                NavigationLink {
+                    AppearanceSettingsView()
+                } label: {
+                    SettingsLabel("settings_appearance", "accessibility", .purple)
+                }
+                .accessibilityIdentifier("settings-appearance-row")
             }
             Section(L("settings_data")) {
                 NavigationLink {
@@ -102,6 +113,12 @@ struct SettingsView: View {
         .navigationTitle(L("settings_title"))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showingMascotGallery) { MascotGalleryView() }
+    }
+
+    private var allergenSummary: String {
+        let keys = AllergenPreferences.decodeSelectedKeys(selectedAllergenStorage)
+        let names = AllergenCatalog.options.filter { keys.contains($0.key) }.map { L($0.labelKey) }
+        return names.isEmpty ? L("allergen_summary_none") : LF("allergen_summary_watching", names.formatted(.list(type: .and)))
     }
 
     private var versionText: String {
