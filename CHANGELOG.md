@@ -8,6 +8,9 @@ version so that App Store Connect can provide notes in both languages.
 
 ## [Unreleased]
 
+### Changed
+- "Wrong verdict?" reports are now addressed to ramivisuals1@gmail.com.
+
 - Settings now start with "Allergens and alerts": your allergens with a summary of the ones you watch, the option to also warn about traces, and the ingredient and additive watchlists, which can be collapsed. Accessibility and appearance moved to the end, just before data and storage.
 
 ## [2.0.12 (97)] - 2026-12-29

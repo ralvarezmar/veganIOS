@@ -1,7 +1,7 @@
 import Foundation
 
 let reportIngredientsLimit = 1500
-let reportEmail = "r.alvarezmar@gmail.com"
+let reportEmail = "ramivisuals1@gmail.com"
 
 func wrongVerdictMailURL(subject: String, body: String) -> URL? {
     var allowed = CharacterSet.urlQueryAllowed

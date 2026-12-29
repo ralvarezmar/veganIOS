@@ -24,7 +24,7 @@ final class WrongVerdictReportTests: XCTestCase {
         let components = try XCTUnwrap(URLComponents(url: url, resolvingAgainstBaseURL: false))
 
         XCTAssertEqual(components.scheme, "mailto")
-        XCTAssertEqual(components.path, "r.alvarezmar@gmail.com")
+        XCTAssertEqual(components.path, "ramivisuals1@gmail.com")
         XCTAssertEqual(components.queryItems?.first { $0.name == "subject" }?.value, "Veredicto incorrecto")
         XCTAssertEqual(components.queryItems?.first { $0.name == "body" }?.value, "Sal & azúcar + agua\nFin")
     }

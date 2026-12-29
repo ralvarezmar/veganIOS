@@ -10,6 +10,9 @@ versión para que App Store Connect pueda ofrecer notas en los dos idiomas.
 
 ## [Sin publicar]
 
+### Cambiado
+- Los avisos de "¿Veredicto incorrecto?" van ahora a ramivisuals1@gmail.com.
+
 - Ajustes empieza ahora con "Alérgenos y avisos": tus alérgenos con un resumen de los que vigilas, la opción de avisar también por trazas y las listas de ingredientes y aditivos a vigilar, que se pueden plegar. Accesibilidad y apariencia pasa al final, justo antes de datos y almacenamiento.
 
 ## [2.0.12 (97)] - 2026-12-29
