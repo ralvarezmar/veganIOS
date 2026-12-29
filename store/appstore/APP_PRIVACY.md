@@ -89,4 +89,4 @@ user can remove all local app data by deleting the app.
 
 Privacy policy: https://ralvarezmar.github.io/veganIOS/
 
-Contact: r.alvarezmar@gmail.com
+Contact: ramivisuals1@gmail.com

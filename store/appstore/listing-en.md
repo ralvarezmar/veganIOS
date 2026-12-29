@@ -56,7 +56,7 @@ Privacy first: no analytics, crash reporting, advertising, or trackers. No perso
 
 Privacy policy: https://ralvarezmar.github.io/veganIOS/
 
-Contact: r.alvarezmar@gmail.com
+Contact: ramivisuals1@gmail.com
 
 **Description character count (excluding this note): 3,460; within the 4,000-character limit.**
 

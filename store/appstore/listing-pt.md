@@ -56,7 +56,7 @@ Privacidade acima de tudo: sem analítica, relatórios de erros, anúncios ou ra
 
 Política de privacidade: https://ralvarezmar.github.io/veganIOS/
 
-Contacto: r.alvarezmar@gmail.com
+Contacto: ramivisuals1@gmail.com
 
 **Contagem de caracteres da descrição (sem esta nota): 3.763; dentro do limite de 4.000.**
 
