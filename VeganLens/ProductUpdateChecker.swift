@@ -56,6 +56,70 @@ struct CheckedProduct: Codable, Equatable {
     var status: VeganStatus { VeganStatus(persisted: verdict) }
 }
 
+struct LookupSnapshot: Codable {
+    let check: CheckedProduct
+    let ingredients: String
+    let language: String?
+    let usesStructuredIngredients: Bool
+    let additives: String
+    let allergens: String
+    let traces: String
+
+    init(barcode: String, product: Product, analysis: VeganAnalysis, source: ProductSource, date: Date) {
+        check = CheckedProduct(barcode: barcode, verdict: analysis.status.persistedValue,
+                               evidence: CheckEvidence(analysis: analysis), source: source.rawValue, checkedAt: date)
+        let text = product.ingredientsText?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        usesStructuredIngredients = text.isEmpty
+        ingredients = text.isEmpty
+            ? flattenIngredients(product.ingredients).compactMap { $0.text ?? $0.id }.joined(separator: ", ")
+            : text
+        language = product.ingredientsLanguage?.lowercased()
+        additives = Self.tags(product.additivesTags)
+        allergens = Self.tags(product.allergensTags)
+        traces = Self.tags(product.tracesTags)
+    }
+
+    private static func tags(_ values: [String]?) -> String {
+        let names = (values ?? []).map { $0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }
+        return Set(names.filter { !$0.isEmpty }).sorted().joined(separator: ", ")
+    }
+}
+
+struct LookupChange {
+    let before: LookupSnapshot
+    let after: LookupSnapshot
+    struct Field {
+        let label: String
+        let value: KeyPath<LookupSnapshot, String>
+    }
+    let fields: [Field]
+    let possibleReformulation: Bool
+
+    init?(before: LookupSnapshot, after: LookupSnapshot) {
+        guard before.check.barcode == after.check.barcode else { return nil }
+        let old = Self.normalized(before.ingredients)
+        let new = Self.normalized(after.ingredients)
+        let sameLanguage = before.language == after.language
+        var fields: [Field] = []
+        if old != new { fields.append(Field(label: "contribution_ingredients", value: \.ingredients)) }
+        if before.additives != after.additives { fields.append(Field(label: "additives_title", value: \.additives)) }
+        if before.allergens != after.allergens { fields.append(Field(label: "allergens_title", value: \.allergens)) }
+        if before.traces != after.traces { fields.append(Field(label: "compare_traces", value: \.traces)) }
+        guard !fields.isEmpty || before.check.status != after.check.status else { return nil }
+        self.before = before
+        self.after = after
+        self.fields = fields
+        possibleReformulation = before.check.source == after.check.source && sameLanguage &&
+            before.usesStructuredIngredients == after.usesStructuredIngredients &&
+            !old.isEmpty && !new.isEmpty && old != new
+    }
+
+    private static func normalized(_ text: String) -> [String] {
+        text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "en_US_POSIX"))
+            .split { !$0.isLetter && !$0.isNumber && $0 != "%" }.map(String.init)
+    }
+}
+
 struct ProductChange: Codable, Equatable {
     let name: String
     let before: String
@@ -436,6 +500,54 @@ struct ProductChangesView: View {
     }
 }
 
+struct LookupChangeNotice: View {
+    let change: LookupChange
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label(L(change.possibleReformulation ? "history_recipe_change" : "history_data_change"),
+                  systemImage: "exclamationmark.triangle")
+                .appFont(.headline, weight: .semibold)
+            Text(L("history_change_hint")).appFont(.subheadline)
+            DisclosureGroup(L("history_view_changes")) {
+                VStack(alignment: .leading, spacing: 12) {
+                    stage(change.before, label: L("updates_changes_before"))
+                    Divider()
+                    stage(change.after, label: L("updates_changes_after"))
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.top, 8)
+            }
+        }
+        .padding()
+        .background(Color.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 16))
+    }
+
+    private func displayValue(_ snapshot: LookupSnapshot, field: LookupChange.Field) -> String {
+        let value = snapshot[keyPath: field.value]
+        if field.value == \LookupSnapshot.ingredients && !snapshot.usesStructuredIngredients { return value }
+        let tags = value.components(separatedBy: ", ").filter { !$0.isEmpty }
+        if field.value == \LookupSnapshot.additives {
+            return tags.map(normalizeWatchedAdditive).joined(separator: ", ")
+        }
+        if field.value == \LookupSnapshot.ingredients {
+            return tags.compactMap(cleanFoodFactsLabel).joined(separator: ", ")
+        }
+        return buildAllergenDisplayItems(tags: tags).map(\.label).joined(separator: ", ")
+    }
+
+    private func stage(_ snapshot: LookupSnapshot, label: String) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            ProductChangeStageView(label: label, status: snapshot.check.status, check: snapshot.check, cachedEvidence: nil)
+            ForEach(change.fields, id: \.label) { field in
+                let value = displayValue(snapshot, field: field)
+                Text(L(field.label)).appFont(.subheadline, weight: .semibold)
+                Text(value.isEmpty ? L("additive_origin_no_data") : value).appFont(.subheadline)
+            }
+        }
+    }
+}
+
 private struct ProductChangeStageView: View {
     let label: String
     let status: VeganStatus
@@ -454,11 +566,13 @@ private struct ProductChangeStageView: View {
                     .foregroundStyle(.secondary)
             }
             Text(explanation ?? L("updates_changes_no_evidence")).appFont(.subheadline)
-            if let evidence, !evidence.examples.isEmpty,
-               !evidence.examples.allSatisfy({ explanation?.contains($0) == true }) {
-                Text(evidence.examples.joined(separator: ", "))
-                    .appFont(.caption)
-                    .foregroundStyle(.secondary)
+            let causes = verdictCauses(evidence?.veganReason)
+            if causes.count > 3 {
+                DisclosureGroup(L("verdict_show_rest")) {
+                    Text(causes.dropFirst(3).joined(separator: ", "))
+                        .appFont(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
         }
     }

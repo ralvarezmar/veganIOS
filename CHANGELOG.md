@@ -8,6 +8,26 @@ version so that App Store Connect can provide notes in both languages.
 
 ## [Unreleased]
 
+### Added
+- Settings lets you choose the system, light or dark theme, preview accessibility changes and switch between simple and detailed product views. You can also enable continuous scanning and turn off alternative searches.
+- B12 and vitamin D reminders show the next scheduled notification, let you test alerts and link to iOS notification permissions when disabled.
+- Check the last successful export date, the number of cached products and the size of their data. About VeganLens explains the analysis and its sources.
+- When a product is missing or lacks ingredients, you can analyze a photo of the label directly from the result. Finish a continuous scan to review uncertain, unknown and non-vegan products in a shopping summary.
+- Product pages flag changes in the verdict or recorded composition between complete lookups and let you compare the previous and current data. A data update does not confirm a recipe change.
+- Tap a highlighted ingredient to check its origin and the glossary. You can add ingredients and additives to your watchlist from their details.
+
+### Changed
+- Settings groups options under Personalization, Wellbeing, Tools, Data and Storage, and Information. The profile shows allergen and watchlist counts. Scheduling controls only appear for enabled reminders.
+- Vegan results no longer repeat the ingredient list as evidence. Other results show up to three reasons first, with an option to see the rest. Product pages prioritize personal alerts and let you expand ingredients, additives, allergens and nutrition.
+- Verdict titles, icons and colors are more consistent, with improved VoiceOver navigation. Statistics are also accessible from history and the glossary from additives.
+
+### Fixed
+- Automatic barcode detection respects vibration and sound preferences.
+- If you have not set a B12 reminder time, notifications default to 09:00 as shown in Settings instead of midnight.
+- Products that Open Food Facts classifies as vegan and whose animal ingredients are only traces explain that they are traces. Identified traces are distinguished from added ingredients.
+
+## [2.0.11 (96)] - 2026-12-28
+
 ### Fixed
 - Settings: the vitamin D reminder showed "b12_reminder_frequency" instead of "How often", and the scanner vibration and sound options showed their internal names. The vitamin D day picker is now labelled "Day of the week".
 

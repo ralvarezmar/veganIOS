@@ -10,6 +10,26 @@ versión para que App Store Connect pueda ofrecer notas en los dos idiomas.
 
 ## [Sin publicar]
 
+### Añadido
+- Ajustes permite elegir el tema del sistema, claro u oscuro, previsualizar los cambios de accesibilidad y alternar entre una ficha de producto simple y otra detallada. También puedes activar el escaneo continuo y desactivar la búsqueda de alternativas.
+- Los recordatorios de B12 y vitamina D muestran la próxima notificación programada, permiten probar los avisos y ofrecen acceso a los permisos de iOS si están desactivados.
+- Consulta la fecha de la última exportación, el número de productos en caché y el tamaño de sus datos. «Acerca de VeganLens» explica el análisis y sus fuentes.
+- Si un producto no aparece o faltan ingredientes, puedes analizar una foto de la etiqueta directamente desde el resultado. Al finalizar el escaneo continuo, un resumen permite revisar los productos dudosos, sin datos y no aptos.
+- La ficha avisa de cambios en el veredicto o en los datos de composición entre consultas completas y permite comparar el antes y el después. Una actualización de datos no confirma una reformulación.
+- Pulsa un ingrediente destacado para consultar su origen y el glosario. Puedes añadir ingredientes y aditivos a la lista de vigilancia desde sus fichas.
+
+### Cambiado
+- Ajustes agrupa las opciones en Personalización, Bienestar, Herramientas, Datos y almacenamiento e Información. El perfil muestra recuentos de alérgenos y elementos vigilados. Los horarios solo aparecen si el recordatorio está activo.
+- Los productos aptos ya no repiten la lista de ingredientes como evidencia. Los demás resultados muestran primero hasta tres motivos y permiten ver el resto. Las fichas priorizan las alertas personales y permiten desplegar ingredientes, aditivos, alérgenos y nutrición.
+- Se unificaron los títulos, iconos y colores de los veredictos y se mejoró la navegación con VoiceOver. Las estadísticas también se abren desde el historial y el glosario desde los aditivos.
+
+### Corregido
+- El escáner respeta las preferencias de vibración y sonido al detectar códigos automáticamente.
+- Si aún no has elegido una hora para la B12, el recordatorio usa las 09:00 que muestra Ajustes en lugar de medianoche.
+- Los productos que Open Food Facts clasifica como veganos y cuyos ingredientes animales solo son trazas lo explican. Las trazas identificadas se distinguen de los ingredientes añadidos.
+
+## [2.0.11 (96)] - 2026-12-28
+
 ### Corregido
 - Ajustes: el recordatorio de vitamina D mostraba "b12_reminder_frequency" en lugar de "Cada cuánto", y las opciones de vibración y sonido del escáner salían con su nombre interno. El selector de día de la vitamina D se llama ahora "Día de la semana".
 

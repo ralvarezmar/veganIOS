@@ -3,6 +3,7 @@ import SwiftUI
 import Charts
 import SwiftData
 import AVFoundation
+import AudioToolbox
 import UIKit
 import Translation
 
@@ -27,6 +28,8 @@ private func cacheAgeText(_ date: Date) -> String {
 }
 
 struct ScannerView: View {
+    @AppStorage(ScannerPreferences.hapticsEnabledKey) private var hapticsEnabled = true
+    @AppStorage(ScannerPreferences.soundEnabledKey) private var soundEnabled = false
     @Binding var isScannerRunning: Bool
     @Binding var chainScanningEnabled: Bool
     @ObservedObject var chainSession: ChainScanSession
@@ -53,9 +56,24 @@ struct ScannerView: View {
     @State private var zoomDeviceMax: CGFloat = 1
     @State private var zoomGestureStart: CGFloat?
 
+    private var showingChainSummary: Bool {
+        !chainScanningEnabled && !chainSession.sessionEntries.isEmpty
+    }
+
     var body: some View {
         ZStack {
-            if authorizationStatus == .authorized {
+            if showingChainSummary {
+                ChainScanSummaryView(
+                    entries: chainSession.sessionEntries,
+                    onEntrySelected: onChainEntrySelected,
+                    onRetry: onChainRetry,
+                    onDone: {
+                        onChainClear()
+                        isScannerRunning = authorizationStatus == .authorized
+                    }
+                )
+                .onAppear { isScannerRunning = false }
+            } else if authorizationStatus == .authorized {
                 BarcodeScannerView(
                     isRunning: $isScannerRunning,
                     torchOn: $torchOn,
@@ -73,7 +91,7 @@ struct ScannerView: View {
                 ScannerOverlayView(
                     showingDetectionConfirmation: showingDetectionConfirmation,
                     chainScanningEnabled: $chainScanningEnabled,
-                    chainEntries: chainSession.entries,
+                    chainEntries: chainSession.sessionEntries,
                     onChainEntrySelected: onChainEntrySelected,
                     onChainRetry: onChainRetry,
                     onChainClear: onChainClear,
@@ -98,6 +116,12 @@ struct ScannerView: View {
                     onDishPhoto: onDishPhoto
                 )
                 .padding()
+                .safeAreaInset(edge: .bottom) {
+                    if !chainSession.entries.isEmpty {
+                        Button(L("scanner_chain_finish")) { chainScanningEnabled = false }
+                            .buttonStyle(.borderedProminent)
+                    }
+                }
             }
         }
         .onAppear {
@@ -158,12 +182,21 @@ struct ScannerView: View {
         }
     }
 
+    private func playDetectionFeedback() {
+        if hapticsEnabled {
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        }
+        if soundEnabled {
+            AudioServicesPlaySystemSound(1104)
+        }
+    }
+
     private func handleDetection(_ barcode: String) {
+        guard !showingChainSummary else { return }
         if chainScanningEnabled {
             guard chainSession.register(barcode: barcode) else { return }
-            let notification = UINotificationFeedbackGenerator()
-            notification.notificationOccurred(.success)
-            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            playDetectionFeedback()
             onChainDetected(barcode)
             detectedBarcode = nil
             isScannerRunning = true
@@ -177,9 +210,7 @@ struct ScannerView: View {
             showingDetectionConfirmation = true
         }
 
-        let notification = UINotificationFeedbackGenerator()
-        notification.notificationOccurred(.success)
-        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        playDetectionFeedback()
 
         pendingNavigationTask?.cancel()
         pendingNavigationTask = Task { @MainActor in
@@ -200,7 +231,7 @@ struct ScannerView: View {
             requestCameraAccess()
         }
 
-        isScannerRunning = status == .authorized
+        isScannerRunning = status == .authorized && !showingChainSummary
     }
 
     private func requestCameraAccess() {
@@ -218,7 +249,7 @@ struct ScannerView: View {
 
     private func handleManualBarcodeEntry(_ barcode: String) {
         didSubmitManualBarcode = true
-        isScannerRunning = !chainScanningEnabled
+        isScannerRunning = chainScanningEnabled && authorizationStatus == .authorized
         showingManualBarcodeEntry = false
         if chainScanningEnabled {
             guard chainSession.register(barcode: barcode) else { return }
@@ -328,7 +359,8 @@ private struct ScannerOverlayView: View {
                         entries: chainEntries,
                         onEntrySelected: onChainEntrySelected,
                         onRetry: onChainRetry,
-                        onClear: onChainClear
+                        onClear: onChainClear,
+                        onFinish: { chainScanningEnabled = false }
                     )
                     .frame(maxWidth: .infinity, alignment: .top)
                     .padding(.top, 24)
@@ -410,11 +442,73 @@ private struct ScannerHelperCardHeightKey: PreferenceKey {
     }
 }
 
+private struct ChainScanSummaryView: View {
+    @AppStorage(ScannerPreferences.alternativesEnabledKey) private var alternativesEnabled = true
+    let entries: [ChainScanEntry]
+    let onEntrySelected: (String) -> Void
+    let onRetry: (String) -> Void
+    let onDone: () -> Void
+
+    var body: some View {
+        let summary = summarizeChainScan(entries)
+        VStack {
+            List {
+                Section {
+                    Text(LF("scanner_chain_summary", summary.vegan, summary.notVegan, summary.maybe, summary.unknown))
+                } header: {
+                    Text(LF("scanner_chain_completed", summary.total, entries.count))
+                }
+                products(entries.filter(\.needsReview), title: L("scanner_chain_review"))
+                products(entries.filter(\.needsAlternatives), title: alternativesEnabled ? L("scanner_chain_alternatives") : L("filter_verdict_not_vegan"))
+                ForEach(entries.filter { $0.state != .done }) { entry in
+                    HStack {
+                        Text(entry.barcode)
+                        Spacer()
+                        if entry.state == .loading {
+                            ProgressView(L("scanner_chain_loading"))
+                        } else {
+                            Button(L("scanner_chain_retry")) { onRetry(entry.barcode) }
+                        }
+                    }
+                }
+            }
+            Button(L("done"), action: onDone)
+                .buttonStyle(.borderedProminent)
+                .padding(.bottom)
+        }
+    }
+
+    @ViewBuilder
+    private func products(_ items: [ChainScanEntry], title: String) -> some View {
+        if !items.isEmpty {
+            Section(title) {
+                ForEach(items) { entry in
+                    Button {
+                        onEntrySelected(entry.barcode)
+                    } label: {
+                        HStack {
+                            VStack(alignment: .leading) {
+                                Text(entry.productName ?? entry.barcode)
+                                Text(verdictLabel(for: entry.verdict ?? .unknown))
+                                    .foregroundStyle(.secondary)
+                                    .appFont(.caption)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 private struct ChainScanResultsOverlay: View {
     let entries: [ChainScanEntry]
     let onEntrySelected: (String) -> Void
     let onRetry: (String) -> Void
     let onClear: () -> Void
+    let onFinish: () -> Void
     @AppStorage(AccessibilityPreferences.colorblindPaletteKey) private var colorblindSafePalette = false
 
     var body: some View {
@@ -425,6 +519,9 @@ private struct ChainScanResultsOverlay: View {
                 Spacer()
                 Button(L("scanner_chain_clear"), action: onClear)
                     .appFont(.caption, weight: .semibold)
+                Button(L("scanner_chain_finish"), action: onFinish)
+                    .appFont(.caption, weight: .semibold)
+                    .buttonStyle(.borderedProminent)
             }
             .foregroundStyle(.primary)
 
@@ -437,7 +534,7 @@ private struct ChainScanResultsOverlay: View {
 
             ScrollView(.vertical, showsIndicators: true) {
                 VStack(spacing: 8) {
-                    ForEach(entries) { entry in
+                    ForEach(entries.prefix(ChainScanSession.maxVisibleEntries)) { entry in
                         HStack(spacing: 10) {
                             Button {
                                 onEntrySelected(entry.barcode)
@@ -448,13 +545,10 @@ private struct ChainScanResultsOverlay: View {
                                         case .loading:
                                             ProgressView()
                                         case .done:
-                                            Circle()
-                                                .fill(
-                                                    veganVerdictColor(
-                                                        for: entry.verdict ?? .unknown,
-                                                        colorblindSafe: colorblindSafePalette
-                                                    )
-                                                )
+                                            let status = entry.verdict ?? .unknown
+                                            Image(systemName: verdictSymbol(for: status))
+                                                .foregroundStyle(veganVerdictColor(for: status, colorblindSafe: colorblindSafePalette))
+                                                .accessibilityLabel(verdictLabel(for: status))
                                         case .error:
                                             Image(systemName: "exclamationmark.triangle.fill")
                                                 .foregroundStyle(.orange)
@@ -928,7 +1022,10 @@ private struct OnboardingLegendRow: View {
 }
 
 struct ResultView: View {
+    @AppStorage(ScannerPreferences.simpleResultsKey) private var simpleResults = false
+    @AppStorage(ScannerPreferences.alternativesEnabledKey) private var alternativesEnabled = true
     let barcode: String
+    let onPhotoAnalysis: () -> Void
     let onContribute: (String, Product?, ProductSource?) -> Void
     let onSelectBarcode: (String) -> Void
     let onBack: () -> Void
@@ -943,9 +1040,11 @@ struct ResultView: View {
     @State private var loadState: LoadState = .loading()
     @State private var fetchTask: Task<Void, Never>?
     @State private var retrySeed = UUID()
+    @State private var ingredientsExpanded = false
     @State private var selectedAdditive: AdditiveEntry?
     @State private var selectedScoreInfo: ScoreExplanation?
     @State private var alternativesState: AlternativesState = .idle
+    @State private var lookupChange: LookupChange?
     @State private var showingShareSheet = false
     @State private var shareTextForPresentation: String?
     @State private var shareImageForPresentation: UIImage?
@@ -954,11 +1053,13 @@ struct ResultView: View {
 
     init(
         barcode: String,
+        onPhotoAnalysis: @escaping () -> Void,
         onContribute: @escaping (String, Product?, ProductSource?) -> Void,
         onSelectBarcode: @escaping (String) -> Void,
         onBack: @escaping () -> Void
     ) {
         self.barcode = barcode
+        self.onPhotoAnalysis = onPhotoAnalysis
         self.onContribute = onContribute
         self.onSelectBarcode = onSelectBarcode
         self.onBack = onBack
@@ -1070,15 +1171,20 @@ struct ResultView: View {
                     secondaryAction: onBack
                 )
             case .notFound(let consultedSources):
-                EmptyResultStateView(
-                    icon: "magnifyingglass",
-                    title: L("result_not_found_title"),
-                    message: consultedSourcesMessage(consultedSources),
-                    primaryActionTitle: L("contribute_product_action"),
-                    primaryAction: { onContribute(barcode, nil, .openFoodFacts) },
-                    secondaryActionTitle: L("retry"),
-                    secondaryAction: { retrySeed = UUID() }
-                )
+                ScrollView {
+                    EmptyResultStateView(
+                        icon: "magnifyingglass",
+                        title: L("result_not_found_title"),
+                        message: consultedSourcesMessage(consultedSources),
+                        primaryActionTitle: L("photo_ingredients_action"),
+                        primaryAction: onPhotoAnalysis,
+                        secondaryActionTitle: L("contribute_product_action"),
+                        secondaryAction: { onContribute(barcode, nil, .openFoodFacts) }
+                    )
+                    Button(L("retry")) { retrySeed = UUID() }
+                    Button(L("back"), action: onBack)
+                        .padding()
+                }
             case .networkError(let message):
                 ErrorStateView(
                     icon: "wifi.exclamationmark",
@@ -1099,135 +1205,121 @@ struct ResultView: View {
                     watchedAdditives: WatchlistPreferences.decode(watchedAdditivesStorage),
                     watchedKeywords: WatchlistPreferences.decode(watchedKeywordsStorage)
                 )
-                let facts = product.nutritionFacts
                 let veganAnalysis = analyzeVegan(product)
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 16) {
-                        VeganBannerView(
-                            analysis: veganAnalysis,
-                            source: source,
-                            fromCache: fromCache,
-                            cachedAt: cachedAt,
-                            onReportWrongVerdict: {
-                                prepareWrongVerdictReport(product: product, analysis: veganAnalysis)
-                            }
-                        )
-
-                        ProductHeaderCard(product: product, barcode: barcode)
-
-                        if case .success(let alternatives) = alternativesState, !alternatives.isEmpty {
-                            AlternativesSection(
-                                products: alternatives,
-                                onSelectBarcode: onSelectBarcode
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        LazyVStack(alignment: .leading, spacing: 16) {
+                            VeganBannerView(
+                                analysis: veganAnalysis,
+                                source: source,
+                                fromCache: fromCache,
+                                cachedAt: cachedAt,
+                                onReportWrongVerdict: {
+                                    prepareWrongVerdictReport(product: product, analysis: veganAnalysis)
+                                },
+                                onShowIngredients: veganAnalysis.hasIngredientData ? {
+                                    ingredientsExpanded = true
+                                    withAnimation { proxy.scrollTo("result-ingredients", anchor: .top) }
+                                } : nil
                             )
-                        } else if case .loading = alternativesState {
-                            AlternativesLoadingSection()
-                        }
 
-                        if !allergenMatches.isEmpty {
-                            AllergenWarningCard(matches: allergenMatches)
-                        }
-                        if !watchMatches.isEmpty {
-                            WatchlistWarningCard(matches: watchMatches)
-                        }
-
-                        Button {
-                            openProductOnOpenFoodFacts()
-                        } label: {
-                            Label(L("view_in_open_food_facts"), systemImage: "safari")
-                                .frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .tint(Color("AccentColor"))
-
-                        if veganAnalysis.status == .unknown && !veganAnalysis.hasIngredientData {
-                            VStack(alignment: .leading, spacing: 10) {
-                                Text(L("contribution_guide_hint"))
-                                    .appFont(.caption)
-                                    .foregroundStyle(.secondary)
-                                Button {
-                                    onContribute(barcode, product, source)
-                                } label: {
-                                    Label(L("contribute_product_action"), systemImage: "square.and.pencil")
+                            ProductHeaderCard(product: product, barcode: barcode)
+                            if !allergenMatches.isEmpty {
+                                AllergenWarningCard(matches: allergenMatches)
+                            }
+                            if !watchMatches.isEmpty {
+                                WatchlistWarningCard(matches: watchMatches)
+                            }
+                            if let lookupChange, lookupChange.after.check.barcode == barcode {
+                                LookupChangeNotice(change: lookupChange)
+                            }
+                            if veganAnalysis.status == .unknown || !veganAnalysis.hasIngredientData {
+                                Button(action: onPhotoAnalysis) {
+                                    Label(L("photo_ingredients_action"), systemImage: "camera")
                                         .frame(maxWidth: .infinity)
                                 }
                                 .buttonStyle(.borderedProminent)
-                                .tint(Color("AccentColor"))
                             }
-                            .padding()
-                            .background(Color(.tertiarySystemBackground))
-                            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                        } else {
-                            Button {
-                                onContribute(barcode, product, source)
-                            } label: {
-                                Label(L("contribute_product_action"), systemImage: "square.and.pencil")
-                                    .frame(maxWidth: .infinity)
-                            }
-                            .buttonStyle(.bordered)
-                        }
-
-                        ScoresCard(
-                            product: product,
-                            onScoreTap: { selectedScoreInfo = $0 }
-                        )
-                        PalmOilCard(tags: product.ingredientsAnalysisTags)
-                        IngredientsCard(
-                            product: product,
-                            watchedKeywords: watchMatches.ingredientKeywords
-                        )
-                        AdditivesCard(
-                            product: product,
-                            highlightedCodes: Set(watchMatches.additives),
-                            onAdditiveTap: { selectedAdditive = $0 }
-                        )
-                        AllergensCard(
-                            title: L("allergens_title"),
-                            values: allergenItems,
-                            traces: buildAllergenDisplayItems(tags: product.tracesTags ?? []),
-                            highlightedKeys: Set(allergenMatches.compactMap(\.key))
-                        )
-                        SimpleSectionCard(
-                            title: facts?.basis == .prepared
-                                ? L("nutrition_title_prepared")
-                                : L("nutrition_title")
-                        ) {
-                            NutritionGrid(product: product, facts: facts)
-                        }
-
-                        if let distribution = MacroDistribution(facts: facts) {
-                            SimpleSectionCard(title: L("macro_distribution_title")) {
-                                MacroDistributionView(distribution: distribution)
-                            }
-                        }
-
-                        if let grade = product.nutriscoreGrade, !grade.isEmpty {
-                            SimpleSectionCard(title: L("nutriscore_badge_title")) {
-                                Button {
-                                    selectedScoreInfo = ScoreExplanation(
-                                        id: "nutriscore-detail",
-                                        titleKey: "score_info_nutriscore_title",
-                                        bodyKey: "score_info_nutriscore_body",
-                                        greenScoreBreakdown: nil
-                                    )
-                                } label: {
-                                    NutriScoreBadgeView(grade: grade.uppercased())
+                            if alternativesEnabled {
+                                if case .success(let alternatives) = alternativesState, !alternatives.isEmpty {
+                                    AlternativesSection(products: alternatives, onSelectBarcode: onSelectBarcode, collapsible: simpleResults)
+                                } else if !simpleResults, case .loading = alternativesState {
+                                    AlternativesLoadingSection()
                                 }
-                                .buttonStyle(.plain)
-                                .accessibilityHint(L("score_info_tap_hint"))
                             }
+                            if veganAnalysis.hasIngredientData {
+                                IngredientsCard(product: product, watchedKeywords: watchMatches.ingredientKeywords,
+                                                expanded: $ingredientsExpanded)
+                                    .id("result-ingredients")
+                            }
+                            if !simpleResults {
+                                AdditivesCard(
+                                    product: product,
+                                    highlightedCodes: Set(watchMatches.additives),
+                                    onAdditiveTap: { selectedAdditive = $0 }
+                                )
+                            }
+                            AllergensCard(
+                                title: L("allergens_title"),
+                                values: allergenItems,
+                                traces: buildAllergenDisplayItems(tags: product.tracesTags ?? []),
+                                highlightedKeys: Set(allergenMatches.compactMap(\.key))
+                            )
+                            if !simpleResults {
+                                nutritionDetails(product)
+                            }
+                            productActions(product, source: source, needsData: !veganAnalysis.hasIngredientData)
                         }
+                        .padding(.horizontal)
+                        .padding(.vertical, 16)
                     }
-                    .padding(.horizontal)
-                    .padding(.vertical, 16)
                 }
             }
         }
     }
 
+    @ViewBuilder
+    private func nutritionDetails(_ product: Product) -> some View {
+        PalmOilCard(tags: product.ingredientsAnalysisTags)
+        ScoresCard(product: product, onScoreTap: { selectedScoreInfo = $0 })
+        if let facts = product.nutritionFacts {
+            SimpleSectionCard(
+                title: L(facts.basis == .prepared ? "nutrition_title_prepared" : "nutrition_title"),
+                collapsible: true
+            ) {
+                NutritionGrid(product: product, facts: facts)
+                if let distribution = MacroDistribution(facts: facts) {
+                    Text(L("macro_distribution_title"))
+                        .appFont(.headline, weight: .semibold)
+                    MacroDistributionView(distribution: distribution)
+                }
+            }
+        }
+    }
+
+    private func productActions(_ product: Product, source: ProductSource, needsData: Bool) -> some View {
+        VStack(spacing: 12) {
+            if needsData {
+                Text(L("contribution_guide_hint"))
+                    .appFont(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Button { onContribute(barcode, product, source) } label: {
+                Label(L("contribute_product_action"), systemImage: "square.and.pencil")
+            }
+            .buttonStyle(.bordered)
+            Button { openProductOnOpenFoodFacts() } label: {
+                Label(L("view_in_open_food_facts"), systemImage: "safari")
+                    .appFont(.footnote)
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+
     @MainActor
     private func loadProduct() async {
         guard !Task.isCancelled else { return }
+        lookupChange = nil
         loadState = .loading()
         alternativesState = .idle
         let result = await service.fetchProduct(
@@ -1248,7 +1340,14 @@ struct ResultView: View {
                 return
             }
             let analysis = analyzeVegan(fetched.product)
-            saveToHistory(product: fetched.product, source: fetched.source, verdict: analysis.status)
+            lookupChange = saveScanRecord(
+                barcode: barcode,
+                product: fetched.product,
+                source: fetched.source,
+                verdict: analysis.status,
+                in: modelContext,
+                completeLookup: fetched.incompleteLookup ? nil : analysis
+            )
             saveToCache(product: fetched.product, source: fetched.source)
             loadState = .success(fetched.product, fetched.source, false, nil)
             if UIAccessibility.isVoiceOverRunning {
@@ -1273,6 +1372,7 @@ struct ResultView: View {
     }
 
     private func loadAlternatives(for product: Product, source: ProductSource) async {
+        guard alternativesEnabled else { return }
         let analysis = analyzeVegan(product)
         guard analysis.status != .vegan,
               let categoryTag = mostSpecificCategoryTag(product.categoriesTags) else {
@@ -1484,9 +1584,10 @@ private enum AlternativesState {
 private struct AlternativesSection: View {
     let products: [OpenFoodFactsSearchProduct]
     let onSelectBarcode: (String) -> Void
+    let collapsible: Bool
 
     var body: some View {
-        SimpleSectionCard(title: L("alternatives_title")) {
+        SimpleSectionCard(title: L("alternatives_title"), collapsible: collapsible) {
             VStack(spacing: 10) {
                 ForEach(products.indices, id: \.self) { index in
                     let product = products[index]
@@ -1684,6 +1785,13 @@ struct HistoryView: View {
         .listStyle(.insetGrouped)
         .searchable(text: $query, prompt: L("history_search_hint"))
         .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                NavigationLink {
+                    StatsScreen()
+                } label: {
+                    Label(L("stats_action"), systemImage: "chart.bar")
+                }
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 sortMenu
             }
@@ -1905,28 +2013,30 @@ private struct VeganBannerView: View {
     let fromCache: Bool
     let cachedAt: Date?
     var onReportWrongVerdict: (() -> Void)? = nil
+    var onShowIngredients: (() -> Void)? = nil
     @AppStorage(AccessibilityPreferences.colorblindPaletteKey) private var colorblindSafePalette = false
     @State private var detailsExpanded = false
+    @State private var showingAllCauses = false
 
     var body: some View {
         let spec = bannerSpec
-        let explanation = veganReasonText(analysis.reason) ?? spec.subtitle
+        let causes = verdictCauses(analysis.reason)
+        let explanation = veganReasonText(analysis.reason, showAll: showingAllCauses) ?? spec.subtitle
+        let visibleCauses = showingAllCauses ? causes : Array(causes.prefix(verdictPreviewLimit))
+        let glossaryMatches = analysis.status == .vegan ? [] : glossaryIngredients(for: visibleCauses)
 
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .top, spacing: 14) {
                 Image(systemName: spec.symbol)
                     .appIconFont(size: 34, weight: .semibold)
                     .foregroundStyle(spec.foreground)
+                    .accessibilityHidden(true)
 
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(spec.headline)
-                        .appFont(.title2, weight: .bold)
-                        .foregroundStyle(spec.foreground)
-                        .minimumScaleFactor(0.8)
-                        .lineLimit(2)
-                        .accessibilityAddTraits(.isHeader)
-
-                }
+                Text(spec.headline)
+                    .appFont(.title2, weight: .bold)
+                    .foregroundStyle(spec.foreground)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
             }
             .padding(.trailing, onReportWrongVerdict == nil ? 0 : 36)
 
@@ -1936,37 +2046,32 @@ private struct VeganBannerView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityLabel(explanation)
 
-            Button {
-                detailsExpanded.toggle()
-            } label: {
-                Text(L(detailsExpanded ? "verdict_details_hide" : "verdict_details_show"))
-                    .appFont(.subheadline, weight: .semibold)
-                    .foregroundStyle(spec.foreground)
+            if causes.count > verdictPreviewLimit {
+                bannerButton(L(showingAllCauses ? "verdict_show_less" : "verdict_show_rest")) {
+                    showingAllCauses.toggle()
+                }
             }
-            .buttonStyle(.plain)
 
-            if detailsExpanded {
-                if let evidence = analysis.reason?.evidence, !evidence.isEmpty {
-                    Text(L("verdict_details_evidence"))
-                        .appFont(.caption, weight: .bold)
-                        .foregroundStyle(spec.foreground)
-                    Text(evidence.map { "• \(displayEvidenceLabel($0))" }.joined(separator: "\n"))
+            if !glossaryMatches.isEmpty {
+                Text(L("glossary_result_hint_title"))
+                    .appFont(.caption, weight: .bold)
+                    .foregroundStyle(spec.foreground)
+                    .accessibilityAddTraits(.isHeader)
+                ForEach(glossaryMatches) { entry in
+                    Text("\(entry.name): \(entry.explanation)")
                         .appFont(.subheadline)
                         .foregroundStyle(spec.foreground.opacity(0.96))
                         .fixedSize(horizontal: false, vertical: true)
+                }
+            }
 
-                    let glossaryMatches = glossaryIngredients(for: evidence + evidence.map(displayEvidenceLabel))
-                    if !glossaryMatches.isEmpty {
-                        Text(L("glossary_result_hint_title"))
-                            .appFont(.caption, weight: .bold)
-                            .foregroundStyle(spec.foreground)
-                        ForEach(glossaryMatches) { entry in
-                            Text("\(entry.name): \(entry.explanation)")
-                                .appFont(.subheadline)
-                                .foregroundStyle(spec.foreground.opacity(0.96))
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
+            bannerButton(L(detailsExpanded ? "verdict_details_hide" : "verdict_details_show")) {
+                detailsExpanded.toggle()
+            }
+
+            if detailsExpanded {
+                if let onShowIngredients {
+                    bannerButton(L("verdict_show_ingredients"), action: onShowIngredients)
                 }
 
                 SourceCapsule(
@@ -1994,15 +2099,7 @@ private struct VeganBannerView: View {
         .background(spec.background)
         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         .shadow(color: spec.background.opacity(0.24), radius: 12, x: 0, y: 8)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(
-            verdictAccessibilityText(
-                headline: spec.headline,
-                subtitle: spec.subtitle,
-                explanation: explanation,
-                confidence: veganConfidenceText(analysis.confidence)
-            )
-        )
+        .accessibilityElement(children: .contain)
         .overlay(alignment: .topTrailing) {
             if let onReportWrongVerdict {
                 Button(action: onReportWrongVerdict) {
@@ -2020,67 +2117,33 @@ private struct VeganBannerView: View {
         }
     }
 
-    private var bannerSpec: VeganBannerSpec {
-        switch analysis.status {
-        case .vegan:
-            return VeganBannerSpec(
-                headline: L("vegan_headline_vegan"),
-                subtitle: L("vegan_verdict_vegan_subtitle"),
-                background: veganVerdictColor(for: .vegan, colorblindSafe: colorblindSafePalette),
-                foreground: .white,
-                symbol: "checkmark.circle.fill"
-            )
-        case .notVegan:
-            return VeganBannerSpec(
-                headline: L("vegan_headline_not_vegan"),
-                subtitle: analysis.heuristic
-                    ? L("vegan_verdict_not_vegan_heuristic_subtitle")
-                    : L("vegan_verdict_not_vegan_subtitle"),
-                background: veganVerdictColor(for: .notVegan, colorblindSafe: colorblindSafePalette),
-                foreground: .white,
-                symbol: "xmark.circle.fill"
-            )
-        case .maybe:
-            return VeganBannerSpec(
-                headline: analysis.heuristic
-                    ? L("vegan_headline_maybe_heuristic")
-                    : L("vegan_headline_maybe"),
-                subtitle: analysis.reason?.evidence.isEmpty == false
-                    ? L("vegan_verdict_maybe_origin_subtitle")
-                    : analysis.heuristic
-                    ? L("vegan_verdict_maybe_heuristic_subtitle")
-                    : L("vegan_verdict_maybe_subtitle"),
-                background: veganVerdictColor(for: .maybe, colorblindSafe: colorblindSafePalette),
-                foreground: .white,
-                symbol: "exclamationmark.triangle.fill"
-            )
-        case .unknown:
-            return VeganBannerSpec(
-                headline: L("vegan_headline_unknown"),
-                subtitle: analysis.hasIngredientData
-                    ? L("vegan_verdict_unknown_subtitle")
-                    : L("vegan_verdict_unknown_no_ingredients_subtitle"),
-                background: veganVerdictColor(for: .unknown, colorblindSafe: colorblindSafePalette),
-                foreground: .white,
-                symbol: "questionmark.circle.fill"
-            )
+    private func bannerButton(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .appFont(.subheadline, weight: .semibold)
+                .underline()
+                .foregroundStyle(bannerSpec.foreground)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+    }
+
+    private var bannerSpec: VeganBannerSpec {
+        VeganBannerSpec(
+            headline: resultHeadline(for: analysis),
+            subtitle: resultSubtitle(for: analysis),
+            background: veganVerdictColor(for: analysis.status, colorblindSafe: colorblindSafePalette),
+            foreground: .white,
+            symbol: verdictSymbol(for: analysis.status)
+        )
     }
 }
 
 private func resultHeadline(for analysis: VeganAnalysis) -> String {
-    switch analysis.status {
-    case .vegan:
-        return L("vegan_headline_vegan")
-    case .notVegan:
-        return L("vegan_headline_not_vegan")
-    case .maybe:
-        return analysis.heuristic
-            ? L("vegan_headline_maybe_heuristic")
-            : L("vegan_headline_maybe")
-    case .unknown:
-        return L("vegan_headline_unknown")
-    }
+    analysis.status == .maybe && analysis.heuristic
+        ? L("vegan_headline_maybe_heuristic")
+        : verdictLabel(for: analysis.status)
 }
 
 private func resultSubtitle(for analysis: VeganAnalysis) -> String {
@@ -2120,9 +2183,9 @@ private func verdictAnnouncement(for product: Product) -> String {
     let analysis = analyzeVegan(product)
     return verdictAccessibilityText(
         headline: resultHeadline(for: analysis),
-        subtitle: resultSubtitle(for: analysis),
-        explanation: veganReasonText(analysis.reason),
-        confidence: veganConfidenceText(analysis.confidence)
+        subtitle: veganReasonText(analysis.reason) ?? resultSubtitle(for: analysis),
+        explanation: nil,
+        confidence: LF("vegan_confidence_label", veganConfidenceText(analysis.confidence))
     )
 }
 
@@ -2155,11 +2218,31 @@ func reasonNeedsOriginHint(_ source: VeganReasonSource, evidenceCount: Int) -> B
     }
 }
 
-func veganReasonText(_ reason: VeganReason?) -> String? {
+private let verdictPreviewLimit = 3
+
+func verdictCauses(_ reason: VeganReason?) -> [String] {
+    guard let reason else { return [] }
+    switch reason.source {
+    case .structuredVeganIngredient, .decisiveTag, .veganSeal, .meatAlternativeCategory,
+         .unverifiedNonVeganTag, .textPlantIngredients:
+        return []
+    default:
+        var seen = Set<String>()
+        return reason.evidence.compactMap { raw in
+            let value = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !value.isEmpty, value != "en:non-vegan" else { return nil }
+            let label = value.contains(":") ? displayEvidenceLabel(value) : value
+            return seen.insert(label.lowercased()).inserted ? label : nil
+        }
+    }
+}
+
+func veganReasonText(_ reason: VeganReason?, showAll: Bool = false) -> String? {
     guard let reason else { return nil }
-    let visibleEvidence = Array(reason.evidence.prefix(3))
+    let causes = verdictCauses(reason)
+    let visibleEvidence = causes.prefix(showAll ? causes.count : verdictPreviewLimit)
     let evidence = visibleEvidence.joined(separator: ", ")
-    let remaining = max(0, reason.evidence.count - visibleEvidence.count)
+    let remaining = causes.count - visibleEvidence.count
     let evidenceWithRemainder: String
     if remaining > 0 {
         let remainder = String(format: L("vegan_reason_more"), remaining)
@@ -2189,7 +2272,15 @@ func veganReasonText(_ reason: VeganReason?) -> String? {
             ? L("vegan_reason_heuristic_uncertain")
             : String(format: L("vegan_reason_heuristic"), evidenceWithRemainder)
     case .veganSeal:
-        reasonText = L("vegan_reason_vegan_seal")
+        let name: String?
+        switch reason.evidence.first?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() {
+        case "en:vegan-society": name = "The Vegan Society"
+        case "en:v-label-vegan": name = "V-Label Vegan"
+        case "en:european-vegetarian-union-vegan": name = "European Vegetarian Union"
+        case "en:certified-vegan": name = "Certified Vegan"
+        default: name = nil
+        }
+        reasonText = [L("vegan_reason_vegan_seal"), name].compactMap { $0 }.joined(separator: " ")
     case .meatAlternativeCategory:
         reasonText = L("vegan_reason_meat_category")
     case .additiveAnimal:
@@ -2199,7 +2290,9 @@ func veganReasonText(_ reason: VeganReason?) -> String? {
     case .tracesOnly:
         reasonText = String(format: L("vegan_reason_traces_only"), evidenceWithRemainder)
     case .sealConflict:
-        reasonText = String(format: L("vegan_reason_seal_conflict"), evidenceWithRemainder)
+        reasonText = causes.isEmpty
+            ? L("vegan_reason_conflicting_labels")
+            : String(format: L("vegan_reason_seal_conflict"), evidenceWithRemainder)
     case .unverifiedNonVeganTag:
         reasonText = L("vegan_reason_unverified_non_vegan_tag")
     case .unconfirmedIngredients:
@@ -2207,10 +2300,10 @@ func veganReasonText(_ reason: VeganReason?) -> String? {
     case .textPlantIngredients:
         reasonText = L("vegan_reason_text_plant_ingredients")
     }
-    guard reasonNeedsOriginHint(reason.source, evidenceCount: reason.evidence.count) else {
+    guard reasonNeedsOriginHint(reason.source, evidenceCount: causes.count) else {
         return reasonText
     }
-    let originKey = reason.evidence.count == 1
+    let originKey = causes.count == 1
         ? "vegan_reason_check_origin_one"
         : "vegan_reason_check_origin_other"
     return "\(reasonText) \(L(originKey))"
@@ -2229,49 +2322,32 @@ private struct ProductHeaderCard: View {
     let barcode: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        HStack(spacing: 14) {
             if let imageURLString = product.imageUrl, let url = URL(string: imageURLString) {
                 AsyncImage(url: url) { phase in
-                    switch phase {
-                    case .empty:
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .fill(.quaternary)
-                            .overlay { ProgressView() }
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 220)
-                    case .success(let image):
-                        image
-                            .resizable()
-                            .scaledToFit()
-                            .frame(maxWidth: .infinity, maxHeight: 220)
-                            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                            .accessibilityLabel(displayName)
-                    case .failure:
-                        EmptyView()
-                    @unknown default:
-                        EmptyView()
+                    if let image = phase.image {
+                        image.resizable().scaledToFit()
+                            .frame(width: 76, height: 84)
+                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    } else if phase.error == nil {
+                        ProgressView().frame(width: 76, height: 84)
                     }
                 }
-                .padding(.bottom, 4)
+                .accessibilityHidden(true)
             }
-
-            Text(displayName)
-                .appFont(.title, weight: .bold)
-                .foregroundStyle(.primary)
-
-            if let brands = product.brands, !brands.isEmpty {
-                Text(String(format: L("brand_prefix"), brands))
-                    .appFont(.headline)
-                    .foregroundStyle(.secondary)
-            }
-
-            if let quantity = product.quantity, !quantity.isEmpty {
-                Text(String(format: L("quantity_prefix"), quantity))
-                    .appFont(.subheadline)
-                    .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(displayName)
+                    .appFont(.headline, weight: .bold)
+                    .accessibilityAddTraits(.isHeader)
+                if let brands = product.brands, !brands.isEmpty {
+                    Text(brands).appFont(.subheadline).foregroundStyle(.secondary)
+                }
+                if let quantity = product.quantity, !quantity.isEmpty {
+                    Text(quantity).appFont(.subheadline).foregroundStyle(.secondary)
+                }
             }
         }
-        .padding(18)
+        .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color(.secondarySystemBackground))
         .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
@@ -2290,8 +2366,10 @@ private struct ProductHeaderCard: View {
 private struct IngredientsCard: View {
     let product: Product
     let watchedKeywords: [String]
+    @Binding var expanded: Bool
     @AppStorage(AccessibilityPreferences.colorblindPaletteKey) private var colorblindSafePalette = false
     @State private var showTranslation = false
+    @State private var selectedIngredient: IngredientItem?
 
     var body: some View {
         if #available(iOS 17.4, *), let ingredientText {
@@ -2314,28 +2392,38 @@ private struct IngredientsCard: View {
     @ViewBuilder
     private var cardContent: some View {
         SimpleSectionCard(title: L("ingredients_title")) {
-            let items = ingredientItems(for: product.ingredients)
-            if let paragraph = ingredientParagraph(for: items, colorblindSafe: colorblindSafePalette) {
-                VStack(alignment: .leading, spacing: 8) {
-                    highlightedIngredientParagraph(
-                        paragraph: paragraph,
-                        items: items,
-                        keywords: watchedKeywords,
-                        colorblindSafe: colorblindSafePalette
-                    )
-                        .appFont(.body)
-                        .foregroundStyle(.primary)
-                        .accessibilityLabel(ingredientAccessibilityLabel(for: items))
-
-                    if items.contains(where: { $0.1 == .animal || $0.1 == .doubtful }) {
-                        Text(L("ingredients_legend"))
-                            .appFont(.caption)
-                            .foregroundStyle(.secondary)
-                            .minimumScaleFactor(0.85)
+            let list = IngredientPreviewList(product.ingredients, keywords: watchedKeywords, text: ingredientText)
+            if let summary = list.summary {
+                Text(summary).appFont(.caption).foregroundStyle(.secondary)
+            }
+            if !list.items.isEmpty {
+                IngredientPreview(expanded: $expanded) {
+                    Text(list.paragraph(colorblindSafe: colorblindSafePalette))
+                        .environment(\.openURL, OpenURLAction { url in
+                            guard url.scheme == "ingredient", let index = Int(url.lastPathComponent),
+                                  list.items.indices.contains(index), list.items[index].highlighted else { return .discarded }
+                            selectedIngredient = list.items[index]
+                            return .handled
+                        })
+                        .accessibilityLabel(list.items.map(\.accessibilityLabel).joined(separator: ", "))
+                        .accessibilityActions {
+                            ForEach(list.items.filter(\.highlighted)) { item in
+                                Button(item.accessibilityLabel) { selectedIngredient = item }
+                            }
+                        }
+                }
+                if list.items.contains(where: { $0.kind == .animal || $0.kind == .doubtful }) {
+                    Text(L("ingredients_legend")).appFont(.caption).foregroundStyle(.secondary)
+                }
+                if let ingredientText {
+                    DisclosureGroup(L("ingredients_original")) {
+                        Text(ingredientText)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .textSelection(.enabled)
                     }
                 }
             } else {
-                Text(product.ingredientsText?.isEmpty == false ? product.ingredientsText! : L("not_available"))
+                IngredientPreview(expanded: $expanded) { Text(ingredientText ?? L("not_available")) }
             }
             if #available(iOS 17.4, *), ingredientText != nil {
                 Button {
@@ -2346,106 +2434,174 @@ private struct IngredientsCard: View {
                 .buttonStyle(.bordered)
             }
         }
+        .sheet(item: $selectedIngredient) { item in
+            IngredientDetails(item: item)
+        }
     }
 }
 
-private func highlightedIngredientParagraph(
-    paragraph: Text,
-    items: [(String, IngredientKind)],
-    keywords: [String],
-    colorblindSafe: Bool
-) -> Text {
-    guard !keywords.isEmpty else { return paragraph }
-    var result = Text("")
-    for (index, item) in items.enumerated() {
-        if index > 0 { result = result + Text(", ") }
-        let normalized = normalizeWatchedKeyword(item.0)
-        let isWatched = keywords.contains { normalized.contains(normalizeWatchedKeyword($0)) }
-        var segment = Text(item.0)
-        switch item.1 {
-        case .animal:
-            let color = veganVerdictColor(for: .notVegan, colorblindSafe: colorblindSafe)
-            segment = segment.foregroundColor(color).bold().underline(true, color: color)
-        case .doubtful:
-            let color = veganVerdictColor(for: .maybe, colorblindSafe: colorblindSafe)
-            segment = segment.foregroundColor(color).bold().underline(true, color: color)
-        case .vegan, .unknown:
-            break
-        }
-        if isWatched {
-            segment = segment.bold().underline(true, color: Color("AccentColor"))
-                .foregroundColor(Color("AccentColor"))
-        }
-        result = result + segment
-    }
-    return result
+private struct IngredientItem: Identifiable {
+    let id: Int
+    let label: String
+    let kind: IngredientKind
+    let watched: Bool
+
+    var highlighted: Bool { watched || kind == .animal || kind == .doubtful }
+    var status: String { kind.spec(colorblindSafe: false).label }
+    var accessibilityLabel: String { "\(label), \(status)" }
 }
 
-private func ingredientItems(for ingredients: [OffIngredient]?) -> [(String, IngredientKind)] {
-    return (ingredients ?? []).compactMap { ingredient -> (String, IngredientKind)? in
-        guard let label = cleanFoodFactsLabel(ingredient.text), !label.isEmpty else { return nil }
-        let kind = IngredientKind(rawValue: ingredient.vegan?.lowercased() ?? "") ?? .unknown
-        return (label, kind)
+struct IngredientPreviewList {
+    fileprivate let items: [IngredientItem]
+    let summary: String?
+
+    init(_ ingredients: [OffIngredient]?, keywords: [String], text: String? = nil) {
+        let terms = keywords.map(normalizeWatchedKeyword).filter { !$0.isEmpty }
+        let source = ingredients ?? []
+        let parts = traceParts(text ?? "")
+        let rows = source.enumerated().compactMap { index, ingredient -> IngredientItem? in
+            guard let label = cleanFoodFactsLabel(ingredient.text) ?? cleanFoodFactsLabel(ingredient.id),
+                  !isTraceIngredient(label, parts: parts) else { return nil }
+            let normalized = normalizeWatchedKeyword(label)
+            return IngredientItem(
+                id: index, label: label,
+                kind: IngredientKind(rawValue: ingredient.vegan?.lowercased() ?? "") ?? .unknown,
+                watched: terms.contains { normalized.contains($0) }
+            )
+        }
+        items = rows
+        guard !rows.isEmpty, rows.count == source.count, !rows.contains(where: { $0.kind == .unknown }) else {
+            summary = nil
+            return
+        }
+        let groups = Dictionary(grouping: rows, by: \.kind)
+        summary = LF("ingredients_count_summary", rows.count, groups[.vegan]?.count ?? 0,
+                     groups[.animal]?.count ?? 0, groups[.doubtful]?.count ?? 0)
+    }
+
+    func paragraph(colorblindSafe: Bool) -> AttributedString {
+        var result = AttributedString()
+        for (index, item) in items.enumerated() {
+            if index > 0 { result.append(AttributedString(", ")) }
+            var segment = AttributedString(item.label)
+            if item.highlighted {
+                segment.link = URL(string: "ingredient://detail/\(index)")
+                segment.foregroundColor = item.watched ? Color("AccentColor") : item.kind.spec(colorblindSafe: colorblindSafe).accent
+                segment.inlinePresentationIntent = .stronglyEmphasized
+                segment.underlineStyle = .single
+            }
+            result.append(segment)
+        }
+        return result
     }
 }
 
-private func ingredientParagraph(
-    for items: [(String, IngredientKind)],
-    colorblindSafe: Bool
-) -> Text? {
-    guard !items.isEmpty else { return nil }
+private struct IngredientPreview<Content: View>: View {
+    @Binding var expanded: Bool
+    @ViewBuilder let content: Content
+    @State private var truncated = false
 
-    var paragraph = Text("")
-    for (index, item) in items.enumerated() {
-        if index > 0 {
-            paragraph = paragraph + Text(", ")
-        }
-
-        let segment = Text(item.0)
-        switch item.1 {
-        case .animal:
-            let color = veganVerdictColor(for: .notVegan, colorblindSafe: colorblindSafe)
-            paragraph = paragraph + segment.foregroundColor(color).bold().underline(true, color: color)
-        case .doubtful:
-            let color = veganVerdictColor(for: .maybe, colorblindSafe: colorblindSafe)
-            paragraph = paragraph + segment.foregroundColor(color).bold().underline(true, color: color)
-        case .vegan, .unknown:
-            paragraph = paragraph + segment
+    var body: some View {
+        let paragraph = content.appFont(.body).fixedSize(horizontal: false, vertical: true)
+        paragraph
+            .lineLimit(expanded ? nil : 4)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background {
+                GeometryReader { visible in
+                    paragraph
+                        .lineLimit(expanded ? 4 : nil)
+                        .hidden()
+                        .background {
+                            GeometryReader { alternate in
+                                let overflows = abs(alternate.size.height - visible.size.height) > 0.5
+                                Color.clear.onChange(of: overflows, initial: true) { _, value in
+                                    truncated = value
+                                }
+                            }
+                        }
+                }
+                .allowsHitTesting(false)
+            }
+        if truncated {
+            Button {
+                expanded.toggle()
+            } label: {
+                Label(L(expanded ? "ingredients_collapse" : "ingredients_expand"),
+                      systemImage: expanded ? "chevron.up" : "chevron.down")
+            }
         }
     }
-
-    return paragraph
 }
 
-private func ingredientAccessibilityLabel(for items: [(String, IngredientKind)]) -> String {
-    items.map { label, kind in
-        switch kind {
-        case .animal:
-            return "\(label), \(L("ingredient_status_animal"))"
-        case .doubtful:
-            return "\(label), \(L("ingredient_status_doubtful"))"
-        case .vegan:
-            return "\(label), \(L("ingredient_status_vegan"))"
-        case .unknown:
-            return "\(label), \(L("ingredient_status_unknown"))"
+private struct IngredientDetails: View {
+    let item: IngredientItem
+    @Environment(\.dismiss) private var dismiss
+    @AppStorage(WatchlistPreferences.ingredientKeywordsKey) private var storage = ""
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    Text(item.label).appFont(.headline)
+                    LabeledContent(L("additive_origin_label"), value: item.status)
+                    if item.kind == .doubtful || item.kind == .unknown {
+                        Text(L("vegan_reason_check_origin_one"))
+                    }
+                }
+                Section(L("glossary_title")) {
+                    ForEach(glossaryIngredients(for: item.label)) { entry in
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(entry.name).appFont(.headline)
+                            Text(entry.explanation)
+                        }
+                    }
+                    NavigationLink(L("glossary_action")) { GlossaryScreen() }
+                }
+                let keywords = WatchlistPreferences.decode(storage)
+                let watched = keywords.map(normalizeWatchedKeyword).contains(normalizeWatchedKeyword(item.label))
+                Button {
+                    storage = WatchlistPreferences.encode(keywords + [item.label])
+                } label: {
+                    Label(L(watched ? "ingredients_watched" : "ingredients_watch"),
+                          systemImage: watched ? "checkmark" : "plus")
+                }
+                .disabled(watched || item.label.contains(where: \.isNewline))
+            }
+            .navigationTitle(L("ingredients_title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { Button(L("done")) { dismiss() } }
         }
-    }.joined(separator: ", ")
+    }
 }
 
 private struct SimpleSectionCard<Content: View>: View {
     let title: String
+    var collapsible = false
     @ViewBuilder let content: Content
+
+    private var heading: some View {
+        Text(title)
+            .appFont(.headline, weight: .semibold)
+            .foregroundStyle(.primary)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(title)
-                .appFont(.headline, weight: .semibold)
-                .foregroundStyle(.primary)
-
-            content
-                .appFont(.body)
-                .foregroundStyle(.primary)
+            if collapsible {
+                DisclosureGroup {
+                    VStack(alignment: .leading, spacing: 12) { content }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.top, 8)
+                } label: {
+                    heading
+                }
+            } else {
+                heading
+                content
+            }
         }
+        .appFont(.body)
+        .foregroundStyle(.primary)
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color(.secondarySystemBackground))
@@ -2512,26 +2668,31 @@ private struct AllergensCard: View {
     let traces: [AllergenDisplayItem]
     let highlightedKeys: Set<String>
 
+    private func labels(_ key: String, _ items: [AllergenDisplayItem]) -> Text {
+        var text = AttributedString(LF(key, items.map(\.label).joined(separator: ", ")))
+        for item in items where highlightedKeys.contains(item.key ?? "") {
+            if let range = text.range(of: item.label) {
+                text[range].foregroundColor = .red
+                text[range].inlinePresentationIntent = .stronglyEmphasized
+            }
+        }
+        return Text(text)
+    }
+
     var body: some View {
-        SimpleSectionCard(title: title) {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(LF("result_declared", labels(values)))
-                ForEach(values) { item in
-                    CapsuleChip(
-                        text: item.label,
-                        tint: highlightedKeys.contains(item.key ?? "") ? .red : .secondary
-                    )
+        if !values.isEmpty || !traces.isEmpty {
+            SimpleSectionCard(title: title, collapsible: true) {
+                if !values.isEmpty {
+                    labels("result_declared", values)
                 }
-                Text(LF("result_may_contain", labels(traces)))
+                if !traces.isEmpty {
+                    labels("result_may_contain", traces)
+                }
                 Text(L("result_check_pack"))
                     .appFont(.footnote)
                     .foregroundStyle(.secondary)
             }
         }
-    }
-
-    private func labels(_ items: [AllergenDisplayItem]) -> String {
-        items.isEmpty ? L("result_no_data") : items.map(\.label).joined(separator: ", ")
     }
 }
 
@@ -3658,10 +3819,8 @@ private struct AdditivesCard: View {
 
     var body: some View {
         let items = additiveDisplayItems(for: product.additivesTags)
-        SimpleSectionCard(title: L("additives_title")) {
-            if items.isEmpty {
-                Text(L("not_available"))
-            } else {
+        if !items.isEmpty {
+            SimpleSectionCard(title: L("additives_title"), collapsible: true) {
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(items) { item in
                         if let additive = item.additive {
@@ -3675,6 +3834,7 @@ private struct AdditivesCard: View {
                             AdditiveChipView(item: item, highlighted: highlightedCodes.contains(item.code))
                         }
                     }
+                    NavigationLink(L("glossary_action")) { GlossaryScreen() }
                 }
             }
         }
@@ -3721,6 +3881,7 @@ private struct AdditiveChipView: View {
 
 private struct AdditiveInfoSheet: View {
     let additive: AdditiveEntry
+    @AppStorage(WatchlistPreferences.additivesKey) private var storage = ""
 
     var body: some View {
         ScrollView {
@@ -3747,6 +3908,17 @@ private struct AdditiveInfoSheet: View {
                         Text(additive.info.note)
                     }
                 }
+                let codes = WatchlistPreferences.decode(storage)
+                let code = normalizeWatchedAdditive(additive.code)
+                let watched = codes.map(normalizeWatchedAdditive).contains(code)
+                Button {
+                    storage = WatchlistPreferences.encode(codes + [code])
+                } label: {
+                    Label(L(watched ? "ingredients_watched" : "ingredients_watch"),
+                          systemImage: watched ? "checkmark" : "plus")
+                }
+                .buttonStyle(.bordered)
+                .disabled(watched)
             }
             .padding()
         }

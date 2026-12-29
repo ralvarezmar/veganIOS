@@ -16,7 +16,29 @@ final class VeganLensUITests: XCTestCase {
         XCTAssertTrue(app.tapTab(3))
 
         let privacyPolicyRow = app.descendants(matching: .any)["privacy-policy-row"]
-        XCTAssertTrue(privacyPolicyRow.waitForExistence(timeout: 5), app.debugDescription)
+        for _ in 0..<3 {
+            if privacyPolicyRow.exists && privacyPolicyRow.isHittable { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(privacyPolicyRow.waitForExistence(timeout: 5) && privacyPolicyRow.isHittable, app.debugDescription)
+    }
+
+    func testSettingsGroupsScannerAndAppearanceControls() {
+        let app = launchApp()
+        XCTAssertTrue(app.tapTab(3))
+        let elements = app.descendants(matching: .any)
+        let scanner = elements["settings-scanner-row"]
+        XCTAssertTrue(scanner.waitForExistence(timeout: 5))
+        XCTAssertFalse(elements["result-mode-picker"].exists)
+        scanner.tap()
+        XCTAssertTrue(elements["result-mode-picker"].waitForExistence(timeout: 5))
+        XCTAssertTrue(elements["settings-alternatives-toggle"].exists)
+        app.navigationBars.buttons.firstMatch.tap()
+        let appearance = elements["settings-appearance-row"]
+        XCTAssertTrue(appearance.waitForExistence(timeout: 5))
+        appearance.tap()
+        XCTAssertTrue(elements["settings-theme-picker"].waitForExistence(timeout: 5))
+        XCTAssertTrue(elements["accessibility-colorblind-toggle"].exists)
     }
 
     func testMedicineSearchFieldAcceptsTyping() {

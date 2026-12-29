@@ -46,6 +46,12 @@ struct ChainScanEntry: Identifiable, Equatable {
     let addedAt: Date
 
     var id: String { barcode }
+
+    var needsReview: Bool {
+        state == .done && (verdict == .maybe || (verdict ?? .unknown) == .unknown)
+    }
+
+    var needsAlternatives: Bool { state == .done && verdict == .notVegan }
 }
 
 @MainActor
@@ -53,7 +59,8 @@ final class ChainScanSession: ObservableObject {
     static let maxVisibleEntries = 10
     static let duplicateWindow: TimeInterval = 3
 
-    @Published private(set) var entries: [ChainScanEntry] = []
+    @Published private(set) var sessionEntries: [ChainScanEntry] = []
+    var entries: [ChainScanEntry] { Array(sessionEntries.prefix(Self.maxVisibleEntries)) }
     private var lastAcceptedAt: [String: Date] = [:]
 
     @discardableResult
@@ -64,8 +71,8 @@ final class ChainScanSession: ObservableObject {
         }
 
         lastAcceptedAt[barcode] = now
-        entries.removeAll { $0.barcode == barcode }
-        entries.insert(
+        sessionEntries.removeAll { $0.barcode == barcode }
+        sessionEntries.insert(
             ChainScanEntry(
                 barcode: barcode,
                 productName: nil,
@@ -75,7 +82,6 @@ final class ChainScanSession: ObservableObject {
             ),
             at: 0
         )
-        entries = Array(entries.prefix(Self.maxVisibleEntries))
         return true
     }
 
@@ -85,10 +91,12 @@ final class ChainScanSession: ObservableObject {
         verdict: VeganStatus?,
         state: ChainScanState
     ) {
-        guard let index = entries.firstIndex(where: { $0.barcode == barcode }) else { return }
-        entries[index].productName = productName
-        entries[index].verdict = verdict
-        entries[index].state = state
+        guard let index = sessionEntries.firstIndex(where: { $0.barcode == barcode }) else { return }
+        var entry = sessionEntries[index]
+        entry.productName = productName
+        entry.verdict = verdict
+        entry.state = state
+        sessionEntries[index] = entry
     }
 
     func retry(barcode: String) {
@@ -96,7 +104,7 @@ final class ChainScanSession: ObservableObject {
     }
 
     func clear() {
-        entries.removeAll()
+        sessionEntries.removeAll()
         lastAcceptedAt.removeAll()
     }
 }

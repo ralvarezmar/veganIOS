@@ -1107,6 +1107,7 @@ enum ProductSource: String, CaseIterable, Codable, Hashable {
 @Model
 final class ScanRecord {
     @Attribute(.unique) var barcode: String
+    var lastLookupData: Data?
     var productName: String?
     var brand: String?
     var imageURL: String?

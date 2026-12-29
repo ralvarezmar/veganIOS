@@ -121,6 +121,9 @@ struct PhotoIngredientResultView: View {
 
     @State private var draftText: String
     @State private var analyzedText: String
+    @State private var showAllCulprits = false
+    @State private var showAllUnrecognized = false
+    @AppStorage(AccessibilityPreferences.colorblindPaletteKey) private var colorblindSafePalette = false
 
     init(initialText: String, onBack: @escaping () -> Void) {
         self.initialText = initialText
@@ -129,11 +132,8 @@ struct PhotoIngredientResultView: View {
         _analyzedText = State(initialValue: initialText)
     }
 
-    private var analysis: PhotoIngredientAnalysis {
-        analyzePhotoIngredients(analyzedText)
-    }
-
     var body: some View {
+        let analysis = analyzePhotoIngredients(analyzedText)
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(L("photo_result_notice"))
@@ -141,11 +141,12 @@ struct PhotoIngredientResultView: View {
                     .foregroundStyle(.secondary)
                     .accessibilityLabel(L("photo_result_notice"))
 
-                verdictCard
+                verdictCard(analysis)
 
                 if !analysis.culprits.isEmpty {
                     resultSection(title: L("photo_culprits_title")) {
-                        ForEach(Array(analysis.culprits.enumerated()), id: \.offset) { item in
+                        let culprits = analysis.culprits
+                        ForEach(Array(culprits.prefix(showAllCulprits ? culprits.count : 3).enumerated()), id: \.offset) { item in
                             let culprit = item.element
                             let reason = culprit.kind == .animalIngredient
                                 ? L("photo_culprit_ingredient")
@@ -155,16 +156,23 @@ struct PhotoIngredientResultView: View {
                             } icon: {
                                 Image(systemName: "xmark.circle.fill")
                             }
-                            .foregroundStyle(.red)
+                            .foregroundStyle(veganVerdictColor(for: .notVegan, colorblindSafe: colorblindSafePalette))
                             .accessibilityLabel("\(culprit.label), \(reason)")
+                        }
+                        if culprits.count > 3 {
+                            Button(L(showAllCulprits ? "verdict_show_less" : "verdict_show_rest")) { showAllCulprits.toggle() }
                         }
                     }
                 }
 
                 if !analysis.unrecognizedSegments.isEmpty {
                     resultSection(title: L("photo_unrecognized_title")) {
-                        ForEach(analysis.unrecognizedSegments, id: \.self) { segment in
+                        let segments = analysis.unrecognizedSegments
+                        ForEach(segments.prefix(showAllUnrecognized ? segments.count : 3), id: \.self) { segment in
                             Label(segment, systemImage: "questionmark.circle")
+                        }
+                        if segments.count > 3 {
+                            Button(L(showAllUnrecognized ? "verdict_show_less" : "verdict_show_rest")) { showAllUnrecognized.toggle() }
                         }
                     }
                 }
@@ -187,6 +195,8 @@ struct PhotoIngredientResultView: View {
                         )
                         .accessibilityLabel(L("photo_text_content_description"))
                     Button {
+                        showAllCulprits = false
+                        showAllUnrecognized = false
                         analyzedText = draftText
                     } label: {
                         Label(L("photo_reanalyze"), systemImage: "arrow.clockwise")
@@ -206,12 +216,20 @@ struct PhotoIngredientResultView: View {
         }
     }
 
-    private var verdictCard: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(verdictTitle)
+    private func verdictCard(_ analysis: PhotoIngredientAnalysis) -> some View {
+        let status: VeganStatus
+        switch analysis.status {
+        case .vegan: status = .vegan
+        case .notVegan: status = .notVegan
+        case .review: status = .maybe
+        }
+        let verdictColor = veganVerdictColor(for: status, colorblindSafe: colorblindSafePalette)
+        return VStack(alignment: .leading, spacing: 8) {
+            Label(verdictLabel(for: status), systemImage: verdictSymbol(for: status))
                 .appFont(.title2, weight: .bold)
                 .foregroundStyle(verdictColor)
-            Text(reasonTitle)
+                .accessibilityAddTraits(.isHeader)
+            Text(reasonTitle(analysis))
                 .appFont(.body)
             Text(L("photo_orientation_advice"))
                 .appFont(.footnote)
@@ -235,15 +253,7 @@ struct PhotoIngredientResultView: View {
         }
     }
 
-    private var verdictTitle: String {
-        switch analysis.status {
-        case .vegan: return L("photo_verdict_vegan")
-        case .notVegan: return L("photo_verdict_not_vegan")
-        case .review: return L("photo_verdict_review")
-        }
-    }
-
-    private var reasonTitle: String {
+    private func reasonTitle(_ analysis: PhotoIngredientAnalysis) -> String {
         switch analysis.reasonSource {
         case .animalIngredient: return L("photo_reason_animal_ingredient")
         case .animalAdditive: return L("photo_reason_animal_additive")
@@ -253,11 +263,4 @@ struct PhotoIngredientResultView: View {
         }
     }
 
-    private var verdictColor: Color {
-        switch analysis.status {
-        case .vegan: return .green
-        case .notVegan: return .red
-        case .review: return .orange
-        }
-    }
 }
