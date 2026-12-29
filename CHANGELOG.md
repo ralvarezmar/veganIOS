@@ -8,6 +8,16 @@ version so that App Store Connect can provide notes in both languages.
 
 ## [Unreleased]
 
+### Changed
+- "Wrong verdict?" reports are now addressed to ramivisuals1@gmail.com.
+
+- Settings now start with "Allergens and alerts": your allergens with a summary of the ones you watch, the option to also warn about traces, and the ingredient and additive watchlists, which can be collapsed. Accessibility and appearance moved to the end, just before data and storage.
+
+### Fixed
+- Vegan verdict: flavourings named after meat or fish (for example "condimento preparado sabor a ternera", "aroma de pollo" or "beef flavouring") are now doubtful instead of non-vegan, because they are usually synthetic or plant-based. Meat followed by a flavour ("carne de pollo con sabor a barbacoa") is still non-vegan.
+
+## [2.0.12 (97)] - 2026-12-29
+
 ### Added
 - Settings lets you choose the system, light or dark theme, preview accessibility changes and switch between simple and detailed product views. You can also enable continuous scanning and turn off alternative searches.
 - B12 and vitamin D reminders show the next scheduled notification, let you test alerts and link to iOS notification permissions when disabled.

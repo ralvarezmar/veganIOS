@@ -63,11 +63,13 @@
 "loading_product_source" = "Abfrage von %1$@…";
 "loading_product_siblings" = "Verwandte Datenbanken werden abgefragt…";
 "profile_action" = "Profil";
-"profile_title" = "Profil";
-"allergen_profile_title" = "Allergieprofil";
-"allergen_profile_message" = "Aktiviere die Allergene, die du beobachten möchtest; sie werden automatisch in jedem Ergebnis hervorgehoben.";
+"allergen_profile_title" = "Meine Allergene";
+"settings_allergens_section" = "Allergene und Warnungen";
+"allergen_summary_watching" = "Überwacht: %@";
+"allergen_summary_none" = "Keine ausgewählt";
+"allergen_profile_message" = "Wir warnen dich, wenn ein Produkt sie enthält.";
 "allergen_profile_catalog_title" = "Häufige Allergene";
-"strict_mode_title" = "Strikter Modus";
+"strict_mode_title" = "Auch bei Spuren warnen";
 "strict_mode_description" = "Warne auch bei Spuren oder verwandten Treffern.";
 "accessibility_title" = "Barrierefreiheit";
 "accessibility_description" = "Passe Farben und Textgröße an, damit die App leichter zu bedienen ist.";
@@ -284,8 +286,8 @@
 "cache_age_days" = "vor %d Tagen";
 "vegan_reason_structured_non_vegan" = "Ursache: %@ (tierischen Ursprungs laut Open Food Facts).";
 "vegan_reason_structured_doubtful" = "Ursache: %@ (möglicherweise tierischen Ursprungs laut Open Food Facts).";
-"vegan_reason_flavour_dairy_name" = "Ein Aroma mit Milchbezeichnung bedeutet nicht, dass das Produkt Milch enthält: Es ist fast immer synthetisch oder pflanzlich. Nur der Hersteller kann das bestätigen.";
-"vegan_reason_flavour_dairy_name_named" = "Ursache: %@ – ein Aroma mit Milchbezeichnung ist fast immer synthetisch oder pflanzlich, nicht Milch.";
+"vegan_reason_flavour_dairy_name" = "Ein Aroma mit dem Namen eines tierischen Lebensmittels (Milch, Käse, Fleisch, Fisch…) bedeutet nicht, dass das Produkt es enthält: Es ist meist synthetisch oder pflanzlich. Nur der Hersteller kann das bestätigen.";
+"vegan_reason_flavour_dairy_name_named" = "Ursache: %@ – ein Aroma mit dem Namen eines tierischen Lebensmittels ist meist synthetisch oder pflanzlich, nicht dieses Lebensmittel.";
 "vegan_reason_check_origin_one" = "Prüfe die Herkunft dieser Zutat beim Hersteller.";
 "vegan_reason_check_origin_other" = "Prüfe die Herkunft dieser Zutaten beim Hersteller.";
 "vegan_reason_structured_vegan" = "Open Food Facts kennzeichnet die Zutaten als geeignet.";
@@ -314,8 +316,6 @@
 "not_available" = "—";
 "settings_action" = "Einstellungen";
 "settings_title" = "Einstellungen";
-"settings_personalization" = "Personalisierung";
-"settings_profile" = "Mein Profil und meine Präferenzen";
 "settings_scanner" = "Scanner und Ergebnisse";
 "settings_appearance" = "Erscheinungsbild und Bedienungshilfen";
 "settings_wellbeing" = "Wohlbefinden";

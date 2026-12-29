@@ -33,6 +33,36 @@
       "expected": {"status": "maybe", "reasonSource": "unconfirmedIngredients", "culprits": []}
     },
     {
+      "id": "meat-named-flavour-is-doubtful",
+      "rationale": "A seasoning or flavouring named after meat ('sabor a ternera', 'aroma de ternera') does not prove animal origin; it stays doubtful.",
+      "ingredientsText": "Sal, condimento preparado sabor a ternera, aroma artificial de ternera, ajo en polvo",
+      "expected": {"status": "maybe", "reasonSource": "flavourDairyName", "culprits": ["Condimento Preparado Sabor A Ternera", "Aroma Artificial De Ternera"]}
+    },
+    {
+      "id": "english-meat-named-flavour-is-doubtful",
+      "rationale": "'Beef flavouring' names the flavour, not the ingredient.",
+      "ingredientsText": "Wheat flour, beef flavouring, salt",
+      "expected": {"status": "maybe", "reasonSource": "flavourDairyName", "culprits": ["Beef Flavouring"]}
+    },
+    {
+      "id": "meat-with-flavour-stays-animal",
+      "rationale": "Meat followed by a flavour description is still meat.",
+      "ingredientsText": "Carne de pollo con sabor a barbacoa, sal",
+      "expected": {"status": "notVegan", "reasonSource": "heuristicText", "culprits": ["Carne De Pollo Con Sabor A Barbacoa"]}
+    },
+    {
+      "id": "gelatin-with-fruit-flavour-stays-animal",
+      "rationale": "A flavour word does not excuse gelatin.",
+      "ingredientsText": "Gelatina sabor fresa, azúcar",
+      "expected": {"status": "notVegan", "reasonSource": "heuristicText", "culprits": ["Gelatina Sabor Fresa"]}
+    },
+    {
+      "id": "meat-flavour-with-meat-extract-stays-animal",
+      "rationale": "A meat-named flavour whose components include meat extract is animal.",
+      "ingredientsText": "Aroma de ternera (extracto de carne), sal",
+      "expected": {"status": "notVegan", "reasonSource": "heuristicText", "culprits": ["Extracto De Carne", "Aroma De Ternera"]}
+    },
+    {
       "id": "structured-lactose",
       "rationale": "A structured lactose ingredient marked no is a confirmed animal-origin cause.",
       "ingredients": [{"text": "en:lactose", "vegan": "no"}],

@@ -63,11 +63,13 @@
 "loading_product_source" = "A consultar %1$@…";
 "loading_product_siblings" = "A consultar as bases relacionadas…";
 "profile_action" = "Perfil";
-"profile_title" = "Perfil";
-"allergen_profile_title" = "Perfil de alergénios";
-"allergen_profile_message" = "Ative os alergénios que pretende vigiar para os realçar automaticamente em cada resultado.";
+"allergen_profile_title" = "Os meus alergénios";
+"settings_allergens_section" = "Alergénios e alertas";
+"allergen_summary_watching" = "A vigiar: %@";
+"allergen_summary_none" = "Nenhum selecionado";
+"allergen_profile_message" = "Avisamos se um produto os contiver.";
 "allergen_profile_catalog_title" = "Alergénios comuns";
-"strict_mode_title" = "Modo rigoroso";
+"strict_mode_title" = "Avisar também sobre vestígios";
 "strict_mode_description" = "Avise também quando houver vestígios ou possíveis correspondências relacionadas.";
 "accessibility_title" = "Acessibilidade";
 "accessibility_description" = "Personalize as cores e o tamanho do texto para facilitar a utilização da aplicação.";
@@ -284,8 +286,8 @@
 "cache_age_days" = "Atualizado há %d dias";
 "vegan_reason_structured_non_vegan" = "Causa: %@ (origem animal segundo o Open Food Facts).";
 "vegan_reason_structured_doubtful" = "Causa: %@ (possível origem animal segundo o Open Food Facts).";
-"vegan_reason_flavour_dairy_name" = "Um aroma com nome lácteo não significa que o produto contenha leite: é quase sempre sintético ou de origem vegetal. Só o fabricante pode confirmar.";
-"vegan_reason_flavour_dairy_name_named" = "Causa: %@ — um aroma com nome lácteo é quase sempre sintético ou vegetal, não leite.";
+"vegan_reason_flavour_dairy_name" = "Um aroma com nome de alimento animal (leite, queijo, carne, peixe…) não significa que o produto o contenha: costuma ser sintético ou de origem vegetal. Só o fabricante pode confirmar.";
+"vegan_reason_flavour_dairy_name_named" = "Causa: %@ — um aroma com nome de alimento animal costuma ser sintético ou vegetal, não esse alimento.";
 "vegan_reason_check_origin_one" = "Verifique a origem deste ingrediente junto do fabricante.";
 "vegan_reason_check_origin_other" = "Verifique a origem destes ingredientes junto do fabricante.";
 "vegan_reason_structured_vegan" = "O Open Food Facts marca os ingredientes como adequados.";
@@ -314,8 +316,6 @@
 "not_available" = "—";
 "settings_action" = "Ajustes";
 "settings_title" = "Ajustes";
-"settings_personalization" = "Personalização";
-"settings_profile" = "O meu perfil e as minhas preferências";
 "settings_scanner" = "Leitor e resultados";
 "settings_appearance" = "Aspeto e acessibilidade";
 "settings_wellbeing" = "Bem-estar";
