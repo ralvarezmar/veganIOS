@@ -63,11 +63,13 @@
 "loading_product_source" = "Consultando %1$@…";
 "loading_product_siblings" = "Consultando las bases hermanas…";
 "profile_action" = "Perfil";
-"profile_title" = "Perfil";
-"allergen_profile_title" = "Perfil de alérgenos";
-"allergen_profile_message" = "Activa los alérgenos que quieras vigilar para resaltarlos automáticamente en cada resultado.";
+"allergen_profile_title" = "Mis alérgenos";
+"settings_allergens_section" = "Alérgenos y avisos";
+"allergen_summary_watching" = "Vigilando: %@";
+"allergen_summary_none" = "Ninguno seleccionado";
+"allergen_profile_message" = "Te avisamos si un producto los contiene.";
 "allergen_profile_catalog_title" = "Alérgenos comunes";
-"strict_mode_title" = "Modo estricto";
+"strict_mode_title" = "Avisar también por trazas";
 "strict_mode_description" = "También avisa cuando haya trazas o posibles coincidencias relacionadas.";
 "accessibility_title" = "Accesibilidad";
 "accessibility_description" = "Personaliza los colores y el tamaño del texto para que la app sea más fácil de usar.";
@@ -316,8 +318,6 @@
 "not_available" = "—";
 "settings_action" = "Ajustes";
 "settings_title" = "Ajustes";
-"settings_personalization" = "Personalización";
-"settings_profile" = "Mi perfil y preferencias";
 "settings_scanner" = "Escáner y resultados";
 "settings_appearance" = "Apariencia y accesibilidad";
 "settings_wellbeing" = "Bienestar";

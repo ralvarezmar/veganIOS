@@ -8,6 +8,8 @@ version so that App Store Connect can provide notes in both languages.
 
 ## [Unreleased]
 
+- Settings now start with "Allergens and alerts": your allergens with a summary of the ones you watch, the option to also warn about traces, and the ingredient and additive watchlists, which can be collapsed. Accessibility and appearance moved to the end, just before data and storage.
+
 ### Fixed
 - Vegan verdict: flavourings named after meat or fish (for example "condimento preparado sabor a ternera", "aroma de pollo" or "beef flavouring") are now doubtful instead of non-vegan, because they are usually synthetic or plant-based. Meat followed by a flavour ("carne de pollo con sabor a barbacoa") is still non-vegan.
 
