@@ -10,6 +10,9 @@ versión para que App Store Connect pueda ofrecer notas en los dos idiomas.
 
 ## [Sin publicar]
 
+### Corregido
+- Veredicto vegano: los aromas con nombre de carne o pescado (por ejemplo "condimento preparado sabor a ternera", "aroma de pollo" o "beef flavouring") salen ahora como dudosos y no como no aptos, porque suelen ser sintéticos o vegetales. La carne con un sabor ("carne de pollo con sabor a barbacoa") sigue saliendo como no apta.
+
 ## [2.0.12 (97)] - 2026-12-29
 
 ### Añadido

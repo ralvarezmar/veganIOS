@@ -8,6 +8,9 @@ version so that App Store Connect can provide notes in both languages.
 
 ## [Unreleased]
 
+### Fixed
+- Vegan verdict: flavourings named after meat or fish (for example "condimento preparado sabor a ternera", "aroma de pollo" or "beef flavouring") are now doubtful instead of non-vegan, because they are usually synthetic or plant-based. Meat followed by a flavour ("carne de pollo con sabor a barbacoa") is still non-vegan.
+
 ## [2.0.12 (97)] - 2026-12-29
 
 ### Added
