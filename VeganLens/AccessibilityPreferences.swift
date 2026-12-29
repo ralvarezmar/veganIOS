@@ -6,6 +6,19 @@ enum AccessibilityPreferences {
     static let highLegibilityFontKey = "accessibility_high_legibility_font"
 }
 
+enum AppTheme: String {
+    static let storageKey = "appearance_theme"
+    case system, light, dark
+
+    var colorScheme: ColorScheme? {
+        switch self {
+        case .system: return nil
+        case .light: return .light
+        case .dark: return .dark
+        }
+    }
+}
+
 enum AccessibilityTextSize: String {
     case normal
     case large

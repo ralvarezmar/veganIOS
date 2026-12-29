@@ -271,7 +271,7 @@ private func ingredientKey(_ label: String) -> String {
     return ingredientTokens(normalizeIngredientSegment(withCodes)).joined(separator: " ")
 }
 
-private func isTraceIngredient(_ name: String, parts: IngredientTraceParts) -> Bool {
+func isTraceIngredient(_ name: String, parts: IngredientTraceParts) -> Bool {
     let own = traceParts(name)
     if !own.traces.isEmpty &&
         !own.real.contains(where: { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) {
@@ -430,7 +430,10 @@ func analyzeVegan(
         if decisiveTag == "en:non-vegan" && !hasIngredientData {
             return (.notVegan, VeganReason(source: .decisiveTag, evidence: ["en:non-vegan"]))
         }
-        if decisiveTag == "en:vegan" {
+        if decisiveTag == "en:vegan" && doubtful.isEmpty {
+            if explainedByTraces {
+                return (.vegan, VeganReason(source: .tracesOnly, evidence: traceIngredients))
+            }
             return (.vegan, VeganReason(source: .decisiveTag, evidence: ["en:vegan"]))
         }
         if !corroboratingDoubtfulFlavourIngredients.isEmpty {

@@ -176,6 +176,17 @@ final class VeganAnalyzerTests: XCTestCase {
         XCTAssertEqual(analysis.reason?.source, .structuredNonVeganIngredient)
     }
 
+    func testExplicitlyDoubtfulIngredientTakesPriorityOverGeneralVeganTag() {
+        let analysis = analyzeVegan(
+            ingredientsAnalysisTags: ["en:vegan"],
+            ingredients: [OffIngredient(text: "en:mono and diglycerides", vegan: "maybe", vegetarian: nil)]
+        )
+
+        XCTAssertTrue(isStatus(analysis.status, .maybe))
+        XCTAssertEqual(analysis.reason?.source, .structuredDoubtfulIngredient)
+        XCTAssertFalse(analysis.doubtfulIngredients.isEmpty)
+    }
+
     func testDecisiveVeganTagWinsOverUncertainAdditive() {
         let analysis = analyzeVegan(
             ingredientsAnalysisTags: ["en:vegan"],
@@ -448,6 +459,17 @@ final class VeganAnalyzerTests: XCTestCase {
         XCTAssertTrue(analysis.doubtfulIngredients.isEmpty)
         XCTAssertEqual(analysis.reason?.source, .unverifiedNonVeganTag)
         XCTAssertTrue(analysis.reason?.evidence.isEmpty == true)
+    }
+
+    func testVeganClassificationKeepsRelevantTraceExplanation() {
+        let analysis = analyzeVegan(
+            ingredientsAnalysisTags: ["en:vegan"],
+            ingredients: [OffIngredient(text: "en:milk", vegan: "no", vegetarian: nil)],
+            ingredientsText: "Harina de trigo, azúcar. Puede contener trazas de leche."
+        )
+        XCTAssertTrue(isStatus(analysis.status, .vegan))
+        XCTAssertEqual(analysis.reason?.source, .tracesOnly)
+        XCTAssertEqual(analysis.reason?.evidence, ["Milk"])
     }
 
     func testTaxonomizedMilkTraceIsFiltered() {

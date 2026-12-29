@@ -23,6 +23,8 @@ struct RootView: View {
     @State private var chainScanService = OpenFactsService()
     @State private var chainScanQueue: ChainScanQueue?
     @State private var contributionProduct: Product?
+    @Environment(\.dynamicTypeSize) private var systemTextSize
+    @AppStorage(AppTheme.storageKey) private var theme = AppTheme.system
     @AppStorage("chain_scanning_enabled") private var chainScanningEnabled = false
     @AppStorage("onboarding_seen") private var onboardingSeen = false
     @AppStorage(AccessibilityPreferences.textSizeKey) private var textSize = AccessibilityTextSize.normal.rawValue
@@ -48,18 +50,12 @@ struct RootView: View {
             .onOpenURL(perform: handleOpenURL)
     }
 
-    @ViewBuilder
     private var styledContent: some View {
-        Group {
-            if let selectedTextSize = AccessibilityTextSize(rawValue: textSize),
-               selectedTextSize != .normal {
-                appContent
-                    .environment(\.dynamicTypeSize, selectedTextSize.dynamicTypeSize)
-            } else {
-                appContent
-            }
-        }
-        .environment(\.highLegibilityFont, highLegibilityFont)
+        let size = AccessibilityTextSize(rawValue: textSize) ?? .normal
+        return appContent
+            .environment(\.dynamicTypeSize, size == .normal ? systemTextSize : size.dynamicTypeSize)
+            .environment(\.highLegibilityFont, highLegibilityFont)
+            .preferredColorScheme(theme.colorScheme)
     }
 
     private func updateScannerRunning() {
@@ -295,6 +291,7 @@ struct RootView: View {
                 ScanResultRouter(barcode: barcode) {
                     ResultView(
                         barcode: barcode,
+                        onPhotoAnalysis: { path.wrappedValue.append(Route.photoOCR) },
                         onContribute: { contributionBarcode, product, source in
                             contributionProduct = product
                             path.wrappedValue.append(Route.contribution(contributionBarcode, source?.rawValue))
@@ -415,7 +412,9 @@ struct RootView: View {
                 verdict: analysis.status,
                 state: .done
             )
-        case .notFound, .error:
+        case .notFound:
+            session.update(barcode: barcode, productName: nil, verdict: .unknown, state: .done)
+        case .error:
             session.update(
                 barcode: barcode,
                 productName: nil,

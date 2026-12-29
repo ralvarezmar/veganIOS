@@ -2,6 +2,42 @@ import XCTest
 @testable import VeganLens
 
 final class IngredientGlossaryTests: XCTestCase {
+    func testPreviewCountsOnlyCompleteTopLevelClassifications() {
+        let milk = OffIngredient(text: "Milk", vegan: "no", vegetarian: nil)
+        let sugar = OffIngredient(text: "Sugar", vegan: "yes", vegetarian: nil)
+        let blend = OffIngredient(text: "Blend", vegan: "maybe", vegetarian: nil, ingredients: [milk])
+        let list = IngredientPreviewList([milk, sugar, blend], keywords: [])
+        XCTAssertEqual(list.summary, LF("ingredients_count_summary", 3, 1, 1, 1))
+        XCTAssertNil(IngredientPreviewList(nil, keywords: []).summary)
+        for incomplete in [OffIngredient(text: nil, vegan: "yes", vegetarian: nil),
+                           OffIngredient(text: "Oil", vegan: nil, vegetarian: nil),
+                           OffIngredient(text: "Oil", vegan: "unrecognized", vegetarian: nil)] {
+            XCTAssertNil(IngredientPreviewList([milk, incomplete], keywords: []).summary)
+        }
+    }
+
+    func testPreviewDoesNotCountTracesAsIngredients() {
+        let list = IngredientPreviewList([
+            OffIngredient(id: "en:sugar", text: nil, vegan: "yes", vegetarian: nil),
+            OffIngredient(text: "Milk", vegan: "no", vegetarian: nil)
+        ], keywords: [], text: "Sugar. May contain traces of milk.")
+        XCTAssertEqual(String(list.paragraph(colorblindSafe: false).characters), "Sugar")
+        XCTAssertNil(list.summary)
+    }
+
+    func testPreviewLinksUseDisplayedIndicesAndOnlyHighlightRelevantTerms() {
+        let list = IngredientPreviewList([
+            OffIngredient(text: nil, vegan: "no", vegetarian: nil),
+            OffIngredient(text: "Water", vegan: "yes", vegetarian: nil),
+            OffIngredient(text: "Honey", vegan: "no", vegetarian: nil),
+            OffIngredient(text: "Aroma", vegan: "maybe", vegetarian: nil),
+            OffIngredient(text: "Café", vegan: "yes", vegetarian: nil),
+        ], keywords: ["CAFE"])
+        let paragraph = list.paragraph(colorblindSafe: true)
+        XCTAssertEqual(String(paragraph.characters), "Water, Honey, Aroma, Café")
+        XCTAssertEqual(paragraph.runs.compactMap { $0.link?.lastPathComponent }, ["1", "2", "3"])
+    }
+
     func testMatchesKeywordsAcrossLanguagesAndAccents() {
         XCTAssertEqual(glossaryIngredients(for: "Gélatine bovine"), [.gelatin])
         XCTAssertEqual(glossaryIngredients(for: "caseína"), [.casein])

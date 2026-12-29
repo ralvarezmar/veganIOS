@@ -1,9 +1,12 @@
 import Foundation
+import SwiftUI
+import UIKit
 import UserNotifications
 
 enum B12ReminderSettings {
     static let enabledKey = "b12_reminder_enabled"
     static let hourKey = "b12_reminder_hour"
+    static let defaultHour = 9
     static let minuteKey = "b12_reminder_minute"
     static let intervalDaysKey = "b12_reminder_interval_days"
     static let weekdaysKey = "b12_reminder_weekdays"
@@ -227,7 +230,7 @@ enum B12ReminderScheduler {
             : now
         let dates = b12ReminderDates(
             from: from,
-            hour: UserDefaults.standard.integer(forKey: B12ReminderSettings.hourKey),
+            hour: UserDefaults.standard.object(forKey: B12ReminderSettings.hourKey) as? Int ?? B12ReminderSettings.defaultHour,
             minute: UserDefaults.standard.integer(forKey: B12ReminderSettings.minuteKey),
             intervalDays: B12ReminderSettings.weekdaysMode,
             weekdays: B12ReminderSettings.storedWeekdays(),
@@ -280,5 +283,284 @@ enum B12ReminderScheduler {
             }
         }
         center.removePendingNotificationRequests(withIdentifiers: identifiers)
+    }
+}
+
+struct ReminderSettingsView: View {
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.openURL) private var openURL
+    @AppStorage(B12ReminderSettings.enabledKey) private var b12Enabled = false
+    @AppStorage(B12ReminderSettings.hourKey) private var b12Hour = B12ReminderSettings.defaultHour
+    @AppStorage(B12ReminderSettings.minuteKey) private var b12Minute = 0
+    @AppStorage(B12ReminderSettings.weekdaysKey) private var b12Weekdays = B12ReminderSettings.storedWeekdays()
+    @AppStorage(VitaminDReminderSettings.enabledKey) private var vitaminDEnabled = false
+    @AppStorage(VitaminDReminderSettings.hourKey) private var vitaminDHour = VitaminDReminderSettings.defaultHour
+    @AppStorage(VitaminDReminderSettings.minuteKey) private var vitaminDMinute = 0
+    @AppStorage(VitaminDReminderSettings.frequencyKey) private var vitaminDFrequency = VitaminDFrequency.weekly.rawValue
+    @AppStorage(VitaminDReminderSettings.weekdayKey) private var vitaminDWeekday = VitaminDReminderSettings.defaultWeekday
+    @AppStorage(VitaminDReminderSettings.dayOfMonthKey) private var vitaminDDayOfMonth = VitaminDReminderSettings.defaultDayOfMonth
+    @State private var denied = false
+    @State private var nextB12: Date?
+    @State private var nextVitaminD: Date?
+    @State private var testStatus: String?
+    @State private var update: Task<Void, Never>?
+
+    private var frequency: VitaminDFrequency {
+        VitaminDFrequency(rawValue: vitaminDFrequency) ?? .weekly
+    }
+
+    private var b12Summary: String {
+        let names = reminderCalendar.shortStandaloneWeekdaySymbols
+        let days = (1...7).filter { b12Weekdays & b12WeekdayBit($0) != 0 }
+        let schedule = days.count == 7 ? L("reminder_daily") : days.map { names[$0 % 7] }.joined(separator: ", ")
+        return schedule + " · " + time($b12Hour, $b12Minute).wrappedValue.formatted(date: .omitted, time: .shortened)
+    }
+
+    private var vitaminDSummary: String {
+        let day = frequency == .monthly
+            ? String(format: L("vitamin_d_day_of_month"), vitaminDDayOfMonth)
+            : weekdayName(vitaminDWeekday)
+        let hour = time($vitaminDHour, $vitaminDMinute).wrappedValue.formatted(date: .omitted, time: .shortened)
+        return [L(frequency.titleKey), day, hour].joined(separator: " · ")
+    }
+
+    var body: some View {
+        Form {
+            Section {
+                NavigationLink {
+                    b12Form
+                } label: {
+                    summary(L("b12_reminder_title"), schedule: b12Enabled ? b12Summary : nil, next: nextB12)
+                }
+                NavigationLink {
+                    vitaminDForm
+                } label: {
+                    summary(L("vitamin_d_reminder_title"), schedule: vitaminDEnabled ? vitaminDSummary : nil, next: nextVitaminD)
+                }
+            }
+            permissions
+            Section {
+                Button(L("reminder_test")) {
+                    Task { await testNotification() }
+                }
+                .disabled(denied)
+            } footer: {
+                if let testStatus { Text(testStatus) }
+            }
+        }
+        .navigationTitle(L("settings_reminders"))
+        .navigationBarTitleDisplayMode(.inline)
+        .task(id: scenePhase) { await loadNotifications() }
+    }
+
+    private func summary(_ title: String, schedule: String?, next: Date?) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title)
+            Text(schedule ?? L("reminder_off"))
+                .appFont(.footnote)
+                .foregroundStyle(.secondary)
+            if schedule != nil { nextNotification(next) }
+        }
+    }
+
+    @ViewBuilder private func nextNotification(_ date: Date?) -> some View {
+        if !denied, let date {
+            Text(LF("reminder_next", date.formatted(date: .abbreviated, time: .shortened)))
+                .appFont(.footnote)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    @ViewBuilder private var permissions: some View {
+        if denied {
+            Section {
+                Label(L("reminder_denied"), systemImage: "bell.slash")
+                Button(L("permission_settings")) {
+                    if let url = URL(string: UIApplication.openNotificationSettingsURLString) {
+                        openURL(url)
+                    }
+                }
+            }
+        }
+    }
+
+    private var b12Form: some View {
+        Form {
+            Section {
+                Toggle(L("b12_reminder_title"), isOn: $b12Enabled)
+                if b12Enabled {
+                    DatePicker(L("b12_reminder_time"), selection: time($b12Hour, $b12Minute), displayedComponents: .hourAndMinute)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(L("b12_reminder_weekdays"))
+                        B12WeekdayPicker(selection: $b12Weekdays)
+                    }
+                    nextNotification(nextB12)
+                }
+            }
+            permissions
+        }
+        .navigationTitle(L("b12_reminder_title"))
+        .task(id: scenePhase) { await loadNotifications() }
+        .onChange(of: b12Enabled) { _, enabled in
+            rescheduleB12(requestPermission: enabled)
+        }
+        .onChange(of: [b12Hour, b12Minute, b12Weekdays]) { _, _ in
+            if b12Enabled { rescheduleB12() }
+        }
+    }
+
+    private var vitaminDForm: some View {
+        Form {
+            Section {
+                Toggle(L("vitamin_d_reminder_title"), isOn: $vitaminDEnabled)
+                if vitaminDEnabled {
+                    DatePicker(L("b12_reminder_time"), selection: time($vitaminDHour, $vitaminDMinute), displayedComponents: .hourAndMinute)
+                    Picker(L("b12_reminder_frequency"), selection: $vitaminDFrequency) {
+                        ForEach(VitaminDFrequency.allCases) { item in
+                            Text(L(item.titleKey)).tag(item.rawValue)
+                        }
+                    }
+                    if frequency == .monthly {
+                        Stepper(String(format: L("vitamin_d_day_of_month"), vitaminDDayOfMonth), value: $vitaminDDayOfMonth, in: 1...31)
+                    } else {
+                        Picker(L("vitamin_d_weekday"), selection: $vitaminDWeekday) {
+                            ForEach(1...7, id: \.self) { day in
+                                Text(weekdayName(day)).tag(day)
+                            }
+                        }
+                    }
+                    nextNotification(nextVitaminD)
+                }
+            } footer: {
+                if vitaminDEnabled && frequency == .monthly {
+                    Text(L("vitamin_d_day_of_month_note"))
+                }
+            }
+            permissions
+        }
+        .navigationTitle(L("vitamin_d_reminder_title"))
+        .task(id: scenePhase) { await loadNotifications() }
+        .onChange(of: vitaminDEnabled) { _, enabled in
+            rescheduleVitaminD(requestPermission: enabled)
+        }
+        .onChange(of: [vitaminDHour, vitaminDMinute, vitaminDDayOfMonth]) { _, _ in
+            rescheduleVitaminD()
+        }
+        .onChange(of: [vitaminDFrequency, vitaminDWeekday]) { _, _ in
+            UserDefaults.standard.removeObject(forKey: VitaminDReminderSettings.anchorDayKey)
+            rescheduleVitaminD()
+        }
+    }
+
+    private func time(_ hour: Binding<Int>, _ minute: Binding<Int>) -> Binding<Date> {
+        Binding {
+            Calendar.current.date(bySettingHour: hour.wrappedValue, minute: minute.wrappedValue, second: 0, of: Date()) ?? Date()
+        } set: { date in
+            let components = Calendar.current.dateComponents([.hour, .minute], from: date)
+            hour.wrappedValue = components.hour ?? hour.wrappedValue
+            minute.wrappedValue = components.minute ?? minute.wrappedValue
+        }
+    }
+
+    private func weekdayName(_ day: Int) -> String {
+        reminderCalendar.standaloneWeekdaySymbols[min(max(day, 1), 7) % 7].localizedCapitalized
+    }
+
+    private func rescheduleB12(requestPermission: Bool = false) {
+        nextB12 = nil
+        enqueue {
+            if requestPermission, !(await authorize()) { b12Enabled = false }
+            await B12ReminderScheduler.refresh()
+        }
+    }
+
+    private func rescheduleVitaminD(requestPermission: Bool = false) {
+        nextVitaminD = nil
+        enqueue {
+            if requestPermission, !(await authorize()) { vitaminDEnabled = false }
+            await VitaminDReminderScheduler.refresh()
+        }
+    }
+
+    private func enqueue(_ operation: @escaping @MainActor () async -> Void) {
+        let previous = update
+        update = Task { @MainActor in
+            await previous?.value
+            await operation()
+            await loadNotifications()
+        }
+    }
+
+    private func loadNotifications() async {
+        let center = UNUserNotificationCenter.current()
+        denied = await center.notificationSettings().authorizationStatus == .denied
+        let pending = await center.pendingNotificationRequests()
+        func next(_ prefix: String) -> Date? {
+            pending.filter { $0.identifier.hasPrefix(prefix) }
+                .compactMap { ($0.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate() }
+                .min()
+        }
+        nextB12 = next(B12ReminderSettings.requestPrefix)
+        nextVitaminD = next(VitaminDReminderSettings.requestPrefix)
+    }
+
+    private func authorize() async -> Bool {
+        let center = UNUserNotificationCenter.current()
+        let granted = (try? await center.requestAuthorization(options: [.alert, .sound])) == true
+        denied = await center.notificationSettings().authorizationStatus == .denied
+        return granted
+    }
+
+    private func testNotification() async {
+        testStatus = nil
+        guard await authorize() else { return }
+        let content = UNMutableNotificationContent()
+        content.title = L("app_name")
+        content.body = L("reminder_test_body")
+        content.sound = .default
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 10, repeats: false)
+        let request = UNNotificationRequest(identifier: "reminder-preview", content: content, trigger: trigger)
+        do {
+            try await UNUserNotificationCenter.current().add(request)
+            testStatus = L("reminder_test_scheduled")
+        } catch {
+            testStatus = error.localizedDescription
+        }
+    }
+}
+
+private var reminderCalendar: Calendar {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.locale = Locale(identifier: Bundle.main.preferredLocalizations.first ?? "es")
+    return calendar
+}
+
+private struct B12WeekdayPicker: View {
+    @Binding var selection: Int
+
+    var body: some View {
+        let shortNames = reminderCalendar.veryShortStandaloneWeekdaySymbols
+        let fullNames = reminderCalendar.standaloneWeekdaySymbols
+        HStack(spacing: 6) {
+            ForEach(1...7, id: \.self) { isoWeekday in
+                let bit = b12WeekdayBit(isoWeekday)
+                let symbolIndex = isoWeekday % 7
+                let isOn = selection & bit != 0
+                Button {
+                    let updated = selection ^ bit
+                    if updated != 0 { selection = updated }
+                } label: {
+                    Text(shortNames[symbolIndex])
+                        .font(.subheadline.weight(.semibold))
+                        .frame(maxWidth: .infinity, minHeight: 36)
+                        .background(Circle().fill(isOn ? Color.accentColor : Color(.secondarySystemFill)))
+                        .foregroundStyle(isOn ? Color.white : Color.primary)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(fullNames[symbolIndex])
+                .accessibilityAddTraits(isOn ? .isSelected : [])
+            }
+        }
+        .padding(.vertical, 4)
     }
 }
