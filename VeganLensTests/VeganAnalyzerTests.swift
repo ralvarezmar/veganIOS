@@ -176,15 +176,14 @@ final class VeganAnalyzerTests: XCTestCase {
         XCTAssertEqual(analysis.reason?.source, .structuredNonVeganIngredient)
     }
 
-    func testExplicitlyDoubtfulIngredientTakesPriorityOverGeneralVeganTag() {
+    func testGeneralVeganTagPrevailsOverDoubtfulIngredient() {
         let analysis = analyzeVegan(
             ingredientsAnalysisTags: ["en:vegan"],
-            ingredients: [OffIngredient(text: "en:mono and diglycerides", vegan: "maybe", vegetarian: nil)]
+            ingredients: [OffIngredient(text: "en:natural flavouring", vegan: "maybe", vegetarian: nil)]
         )
 
-        XCTAssertTrue(isStatus(analysis.status, .maybe))
-        XCTAssertEqual(analysis.reason?.source, .structuredDoubtfulIngredient)
-        XCTAssertFalse(analysis.doubtfulIngredients.isEmpty)
+        XCTAssertTrue(isStatus(analysis.status, .vegan))
+        XCTAssertEqual(analysis.reason?.source, .decisiveTag)
     }
 
     func testDecisiveVeganTagWinsOverUncertainAdditive() {

@@ -24,7 +24,7 @@ version so that App Store Connect can provide notes in both languages.
 ### Fixed
 - Automatic barcode detection respects vibration and sound preferences.
 - If you have not set a B12 reminder time, notifications default to 09:00 as shown in Settings instead of midnight.
-- An explicitly uncertain ingredient takes precedence over a general vegan classification. Identified traces are distinguished from added ingredients.
+- Products that Open Food Facts classifies as vegan and whose animal ingredients are only traces explain that they are traces. Identified traces are distinguished from added ingredients.
 
 ## [2.0.11 (96)] - 2026-12-28
 

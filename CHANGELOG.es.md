@@ -26,7 +26,7 @@ versión para que App Store Connect pueda ofrecer notas en los dos idiomas.
 ### Corregido
 - El escáner respeta las preferencias de vibración y sonido al detectar códigos automáticamente.
 - Si aún no has elegido una hora para la B12, el recordatorio usa las 09:00 que muestra Ajustes en lugar de medianoche.
-- Un ingrediente marcado expresamente como dudoso prevalece sobre la clasificación vegana general. Las trazas identificadas se distinguen de los ingredientes añadidos.
+- Los productos que Open Food Facts clasifica como veganos y cuyos ingredientes animales solo son trazas lo explican. Las trazas identificadas se distinguen de los ingredientes añadidos.
 
 ## [2.0.11 (96)] - 2026-12-28
 

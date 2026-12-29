@@ -430,7 +430,7 @@ func analyzeVegan(
         if decisiveTag == "en:non-vegan" && !hasIngredientData {
             return (.notVegan, VeganReason(source: .decisiveTag, evidence: ["en:non-vegan"]))
         }
-        if decisiveTag == "en:vegan" && doubtful.isEmpty {
+        if decisiveTag == "en:vegan" {
             if explainedByTraces {
                 return (.vegan, VeganReason(source: .tracesOnly, evidence: traceIngredients))
             }
