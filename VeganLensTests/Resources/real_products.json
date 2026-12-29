@@ -1,6 +1,6 @@
 {
   "__comment": "Sample of real Open Food Facts products with the verdict of the web analyzer. Refreshed by .github/workflows/refresh-real-products.yml; Android, iOS and web must return the same verdicts.",
-  "generatedAt": "2026-12-16",
+  "generatedAt": "2026-12-29",
   "cases": [
     {
       "id": "off-06175700",
@@ -11215,6 +11215,142 @@
         "status": "vegan",
         "reasonSource": "decisiveTag",
         "culprits": []
+      }
+    },
+    {
+      "id": "off-4710008211617",
+      "rationale": "Sopa china",
+      "ingredientsText": "Preparado alimenticio a base de harina de TRIGO (75,47g): Harina de TRIGO (65,78g), manteca de palma, estabilizador: goma guar, antioxidante: extracto rico en tocoferoles. Condimento preparado sabor a ternera (3,78g): Sal, potenciador del sabor: glutamato monosódico, ajo en polvo, aroma artificial de ternera (0,21%), salsa de SOJA en polvo (habas de SOJA modificada genéticamente, TRIGO, sal, dextrina de maíz), cebolleta desecada, especias. Condimento preparado (5,75g): Manteca de palma, especias, antioxidante: extracto rico en tocoferoles.",
+      "ingredients": [
+        {
+          "text": "Preparado alimenticio a base de harina de TRIGO",
+          "vegan": null,
+          "ingredients": [
+            {
+              "text": "Harina de TRIGO",
+              "vegan": "yes"
+            }
+          ]
+        },
+        {
+          "text": "manteca de palma",
+          "vegan": "yes"
+        },
+        {
+          "text": "goma guar",
+          "vegan": "yes"
+        },
+        {
+          "text": "extracto rico en tocoferoles",
+          "vegan": "yes"
+        },
+        {
+          "text": "Condimento preparado sabor a ternera",
+          "vegan": null
+        },
+        {
+          "text": "Sal",
+          "vegan": "yes"
+        },
+        {
+          "text": "glutamato monosódico",
+          "vegan": "yes"
+        },
+        {
+          "text": "ajo en polvo",
+          "vegan": "yes"
+        },
+        {
+          "text": "aroma artificial de ternera",
+          "vegan": null
+        },
+        {
+          "text": "salsa de SOJA",
+          "vegan": "maybe",
+          "ingredients": [
+            {
+              "text": "habas de SOJA modificada genéticamente",
+              "vegan": null
+            },
+            {
+              "text": "TRIGO",
+              "vegan": "yes"
+            },
+            {
+              "text": "sal",
+              "vegan": "yes"
+            },
+            {
+              "text": "dextrina de maíz",
+              "vegan": "yes"
+            }
+          ]
+        },
+        {
+          "text": "cebolleta",
+          "vegan": "yes"
+        },
+        {
+          "text": "especias",
+          "vegan": "yes"
+        },
+        {
+          "text": "Condimento",
+          "vegan": "maybe",
+          "ingredients": [
+            {
+              "text": "Manteca de palma",
+              "vegan": "yes"
+            }
+          ]
+        },
+        {
+          "text": "especias",
+          "vegan": "yes"
+        },
+        {
+          "text": "extracto rico en tocoferoles",
+          "vegan": "yes"
+        }
+      ],
+      "ingredientsAnalysisTags": [
+        "en:palm-oil",
+        "en:vegan-status-unknown",
+        "en:vegetarian-status-unknown"
+      ],
+      "additivesTags": [
+        "en:e1400",
+        "en:e306",
+        "en:e412",
+        "en:e621"
+      ],
+      "categoriesTags": [
+        "en:plant-based-foods-and-beverages",
+        "en:plant-based-foods",
+        "en:cereals-and-potatoes",
+        "en:cereals-and-their-products",
+        "en:meals",
+        "en:pastas-and-dumplings",
+        "en:dried-products",
+        "en:pastas",
+        "en:soups",
+        "en:dried-products-to-be-rehydrated",
+        "en:dried-meals",
+        "en:noodles",
+        "en:dehydrated-soups",
+        "en:instant-noodles",
+        "en:tagliatelle",
+        "gl:Pasta oriental"
+      ],
+      "expected": {
+        "status": "maybe",
+        "reasonSource": "flavourDairyName",
+        "culprits": [
+          "Salsa De Soja",
+          "Condimento",
+          "Condimento Preparado Sabor A Ternera",
+          "Aroma Artificial De Ternera"
+        ]
       }
     }
   ]
