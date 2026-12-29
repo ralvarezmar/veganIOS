@@ -46,7 +46,7 @@ struct ProfileScreen: View {
             }
         }
         .tint(Color("AccentColor"))
-        .navigationTitle(L("profile_title"))
+        .navigationTitle(L("settings_allergens_section"))
         .navigationBarTitleDisplayMode(.inline)
     }
 

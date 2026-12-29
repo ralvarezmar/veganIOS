@@ -25,6 +25,8 @@ let ambiguousAnimalLexemes: Set<String> = Set(lexicon("ambiguousAnimalLexemes"))
 
 let flavourDescriptors: Set<String> = Set(lexicon("flavourDescriptors"))
 
+let flavourableAnimalLexemes: Set<String> = Set(lexicon("flavourableAnimalLexemes"))
+
 let degradableDairyLexemes: Set<String> = ambiguousAnimalLexemes.union(lexicon("extraDegradableDairyLexemes"))
 
 let plantQualifiers = lexicon("plantQualifiers")
@@ -88,22 +90,39 @@ func containsDoubtfulFlavourIngredient(_ segment: String) -> Bool {
     let normalized = normalizeIngredientSegment(segment)
     guard !plantQualifiers.contains(where: { normalized.contains($0) }) else { return false }
     let tokens = ingredientTokens(normalized)
-    let hasFlavourDescriptor = tokens.contains { token in
-        flavourDescriptors.contains { descriptor in
-            token.hasPrefix(descriptor) ||
-                (descriptor == "aroma" && token.hasSuffix(descriptor))
-        }
-    }
-    guard hasFlavourDescriptor else { return false }
-    let matchedAnimalLexemes = Set(animalLexemeModes.compactMap { entry in
+    let descriptorIndices = tokens.indices.filter { isFlavourDescriptor(tokens[$0]) }
+    guard !descriptorIndices.isEmpty else { return false }
+    let matchedAnimalLexemes = animalLexemeModes.filter { entry in
         matchesAnimalLexeme(entry.key, mode: entry.value, normalized: normalized)
-            ? entry.key
-            : nil
-    })
+    }
     let hasEggToken = tokens.contains { eggTokens.contains($0) }
     return !matchedAnimalLexemes.isEmpty &&
-        matchedAnimalLexemes.allSatisfy { degradableDairyLexemes.contains($0) } &&
+        matchedAnimalLexemes.allSatisfy { entry in
+            degradableDairyLexemes.contains(entry.key) ||
+                isFlavourTarget(entry.key, mode: entry.value, tokens: tokens, descriptorIndices: descriptorIndices)
+        } &&
         !hasEggToken
+}
+
+private func isFlavourDescriptor(_ token: String) -> Bool {
+    flavourDescriptors.contains { descriptor in
+        token.hasPrefix(descriptor) || (descriptor == "aroma" && token.hasSuffix(descriptor))
+    }
+}
+
+private func isFlavourTarget(
+    _ lexeme: String,
+    mode: AnimalLexemeMatchMode,
+    tokens: [String],
+    descriptorIndices: [Int]
+) -> Bool {
+    guard flavourableAnimalLexemes.contains(lexeme), let firstDescriptor = descriptorIndices.first else {
+        return false
+    }
+    return tokens.indices.contains { index in
+        matchesAnimalLexeme(lexeme, mode: mode, normalized: tokens[index]) &&
+            (index >= firstDescriptor || descriptorIndices.contains(index + 1))
+    }
 }
 
 func detectDoubtfulFlavourIngredients(_ text: String) -> [String] {

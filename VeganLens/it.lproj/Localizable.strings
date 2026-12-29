@@ -63,11 +63,13 @@
 "loading_product_source" = "Consultazione di %1$@…";
 "loading_product_siblings" = "Consultazione dei database collegati…";
 "profile_action" = "Profilo";
-"profile_title" = "Profilo";
-"allergen_profile_title" = "Profilo degli allergeni";
-"allergen_profile_message" = "Attiva gli allergeni che vuoi controllare per evidenziarli automaticamente in ogni risultato.";
+"allergen_profile_title" = "I miei allergeni";
+"settings_allergens_section" = "Allergeni e avvisi";
+"allergen_summary_watching" = "Monitorati: %@";
+"allergen_summary_none" = "Nessuno selezionato";
+"allergen_profile_message" = "Ti avvisiamo se un prodotto li contiene.";
 "allergen_profile_catalog_title" = "Allergeni comuni";
-"strict_mode_title" = "Modalità rigorosa";
+"strict_mode_title" = "Avvisa anche per le tracce";
 "strict_mode_description" = "Avvisa anche in presenza di tracce o possibili corrispondenze correlate.";
 "accessibility_title" = "Accessibilità";
 "accessibility_description" = "Personalizza i colori e la dimensione del testo per rendere l’app più facile da usare.";
@@ -284,8 +286,8 @@
 "cache_age_days" = "Aggiornato %d giorni fa";
 "vegan_reason_structured_non_vegan" = "Causa: %@ (origine animale secondo Open Food Facts).";
 "vegan_reason_structured_doubtful" = "Causa: %@ (possibile origine animale secondo Open Food Facts).";
-"vegan_reason_flavour_dairy_name" = "Un aroma dal nome lattiero non significa che il prodotto contenga latte: è quasi sempre sintetico o vegetale. Solo il produttore può confermarlo.";
-"vegan_reason_flavour_dairy_name_named" = "Causa: %@ — un aroma dal nome lattiero è quasi sempre sintetico o vegetale, non latte.";
+"vegan_reason_flavour_dairy_name" = "Un aroma dal nome di un alimento animale (latte, formaggio, carne, pesce…) non significa che il prodotto lo contenga: di solito è sintetico o vegetale. Solo il produttore può confermarlo.";
+"vegan_reason_flavour_dairy_name_named" = "Causa: %@ — un aroma dal nome di un alimento animale di solito è sintetico o vegetale, non quell'alimento.";
 "vegan_reason_check_origin_one" = "Verifica l’origine di questo ingrediente con il produttore.";
 "vegan_reason_check_origin_other" = "Verifica l’origine di questi ingredienti con il produttore.";
 "vegan_reason_structured_vegan" = "Open Food Facts indica gli ingredienti come adatti.";
@@ -314,8 +316,6 @@
 "not_available" = "—";
 "settings_action" = "Ajustes";
 "settings_title" = "Ajustes";
-"settings_personalization" = "Personalizzazione";
-"settings_profile" = "Il mio profilo e le mie preferenze";
 "settings_scanner" = "Scanner e risultati";
 "settings_appearance" = "Aspetto e accessibilità";
 "settings_wellbeing" = "Benessere";

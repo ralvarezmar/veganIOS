@@ -10,6 +10,11 @@ versión para que App Store Connect pueda ofrecer notas en los dos idiomas.
 
 ## [Sin publicar]
 
+- Ajustes empieza ahora con "Alérgenos y avisos": tus alérgenos con un resumen de los que vigilas, la opción de avisar también por trazas y las listas de ingredientes y aditivos a vigilar, que se pueden plegar. Accesibilidad y apariencia pasa al final, justo antes de datos y almacenamiento.
+
+### Corregido
+- Veredicto vegano: los aromas con nombre de carne o pescado (por ejemplo "condimento preparado sabor a ternera", "aroma de pollo" o "beef flavouring") salen ahora como dudosos y no como no aptos, porque suelen ser sintéticos o vegetales. La carne con un sabor ("carne de pollo con sabor a barbacoa") sigue saliendo como no apta.
+
 ## [2.0.12 (97)] - 2026-12-29
 
 ### Añadido
