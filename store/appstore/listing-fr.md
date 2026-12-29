@@ -56,7 +56,7 @@ La confidentialité avant tout : aucun outil d’analyse, rapport de plantage, p
 
 Politique de confidentialité : https://ralvarezmar.github.io/veganIOS/
 
-Contact : r.alvarezmar@gmail.com
+Contact : ramivisuals1@gmail.com
 
 **Nombre de caractères de la description (hors cette note) : 3 820 ; dans la limite de 4 000.**
 

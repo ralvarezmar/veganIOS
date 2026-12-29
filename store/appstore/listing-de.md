@@ -56,7 +56,7 @@ Datenschutz zuerst: keine Analysen, Absturzberichte, Werbung oder Tracker. Du br
 
 Datenschutzerklärung: https://ralvarezmar.github.io/veganIOS/
 
-Kontakt: r.alvarezmar@gmail.com
+Kontakt: ramivisuals1@gmail.com
 
 **Zeichenanzahl der Beschreibung (ohne diese Notiz): 3.718; innerhalb des Limits von 4.000.**
 

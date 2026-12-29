@@ -10,6 +10,9 @@ versión para que App Store Connect pueda ofrecer notas en los dos idiomas.
 
 ## [Sin publicar]
 
+### Cambiado
+- El correo de contacto de la política de privacidad, las páginas de soporte y las fichas de las tiendas es ahora ramivisuals1@gmail.com.
+
 ## [2.0.13 (98)] - 2026-12-29
 
 ### Cambiado

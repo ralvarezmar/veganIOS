@@ -8,6 +8,9 @@ version so that App Store Connect can provide notes in both languages.
 
 ## [Unreleased]
 
+### Changed
+- The contact email in the privacy policy, support pages and store listings is now ramivisuals1@gmail.com.
+
 ## [2.0.13 (98)] - 2026-12-29
 
 ### Changed

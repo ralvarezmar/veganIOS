@@ -56,7 +56,7 @@ La privacy prima di tutto: nessuna analisi, report di errori, pubblicità o trac
 
 Informativa sulla privacy: https://ralvarezmar.github.io/veganIOS/
 
-Contatti: r.alvarezmar@gmail.com
+Contatti: ramivisuals1@gmail.com
 
 **Conteggio dei caratteri della descrizione (senza questa nota): 3.770; entro il limite di 4.000.**
 

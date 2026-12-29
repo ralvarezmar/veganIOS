@@ -133,4 +133,4 @@ actualizaremos la fecha indicada al principio.
 ## Contacto
 
 Para cualquier duda sobre esta política, contacta con el desarrollador en:
-**r.alvarezmar@gmail.com**.
+**ramivisuals1@gmail.com**.
