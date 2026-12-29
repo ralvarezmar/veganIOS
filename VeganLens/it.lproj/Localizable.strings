@@ -286,8 +286,8 @@
 "cache_age_days" = "Aggiornato %d giorni fa";
 "vegan_reason_structured_non_vegan" = "Causa: %@ (origine animale secondo Open Food Facts).";
 "vegan_reason_structured_doubtful" = "Causa: %@ (possibile origine animale secondo Open Food Facts).";
-"vegan_reason_flavour_dairy_name" = "Un aroma dal nome lattiero non significa che il prodotto contenga latte: è quasi sempre sintetico o vegetale. Solo il produttore può confermarlo.";
-"vegan_reason_flavour_dairy_name_named" = "Causa: %@ — un aroma dal nome lattiero è quasi sempre sintetico o vegetale, non latte.";
+"vegan_reason_flavour_dairy_name" = "Un aroma dal nome di un alimento animale (latte, formaggio, carne, pesce…) non significa che il prodotto lo contenga: di solito è sintetico o vegetale. Solo il produttore può confermarlo.";
+"vegan_reason_flavour_dairy_name_named" = "Causa: %@ — un aroma dal nome di un alimento animale di solito è sintetico o vegetale, non quell'alimento.";
 "vegan_reason_check_origin_one" = "Verifica l’origine di questo ingrediente con il produttore.";
 "vegan_reason_check_origin_other" = "Verifica l’origine di questi ingredienti con il produttore.";
 "vegan_reason_structured_vegan" = "Open Food Facts indica gli ingredienti come adatti.";
