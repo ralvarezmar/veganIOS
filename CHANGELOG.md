@@ -8,6 +8,8 @@ version so that App Store Connect can provide notes in both languages.
 
 ## [Unreleased]
 
+## [2.0.13 (98)] - 2026-12-29
+
 ### Changed
 - "Wrong verdict?" reports are now addressed to ramivisuals1@gmail.com.
 

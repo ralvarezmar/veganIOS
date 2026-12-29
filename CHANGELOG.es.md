@@ -10,6 +10,8 @@ versión para que App Store Connect pueda ofrecer notas en los dos idiomas.
 
 ## [Sin publicar]
 
+## [2.0.13 (98)] - 2026-12-29
+
 ### Cambiado
 - Los avisos de "¿Veredicto incorrecto?" van ahora a ramivisuals1@gmail.com.
 
