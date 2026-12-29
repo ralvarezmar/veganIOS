@@ -6,9 +6,8 @@ struct VerdictChip: View {
 
     var body: some View {
         HStack(spacing: 5) {
-            Circle()
-                .fill(veganVerdictColor(for: status, colorblindSafe: colorblindSafePalette))
-                .frame(width: 8, height: 8)
+            Image(systemName: verdictSymbol(for: status))
+                .accessibilityHidden(true)
             Text(verdictLabel(for: status))
                 .appFont(.caption, weight: .semibold)
                 .lineLimit(1)
@@ -171,13 +170,18 @@ func verdictFilterLabel(for status: VeganStatus) -> String {
 
 func verdictLabel(for status: VeganStatus) -> String {
     switch status {
-    case .vegan:
-        return L("share_verdict_apto")
-    case .notVegan:
-        return L("share_verdict_no_apto")
-    case .maybe:
-        return L("share_verdict_dudoso")
-    case .unknown:
-        return L("share_verdict_sin_datos")
+    case .vegan: return L("vegan_headline_vegan")
+    case .notVegan: return L("vegan_headline_not_vegan")
+    case .maybe: return L("vegan_headline_maybe")
+    case .unknown: return L("vegan_headline_unknown")
+    }
+}
+
+func verdictSymbol(for status: VeganStatus) -> String {
+    switch status {
+    case .vegan: return "checkmark.circle.fill"
+    case .notVegan: return "xmark.circle.fill"
+    case .maybe: return "exclamationmark.triangle.fill"
+    case .unknown: return "questionmark.circle.fill"
     }
 }

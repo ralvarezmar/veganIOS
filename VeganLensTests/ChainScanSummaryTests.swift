@@ -6,6 +6,16 @@ final class ChainScanSummaryTests: XCTestCase {
         ChainScanEntry(barcode: barcode, productName: nil, verdict: verdict, state: state, addedAt: Date())
     }
 
+    func testReviewAndAlternativeGroupsOnlyIncludeCompletedProducts() {
+        let entries = [
+            entry("1", .vegan), entry("2", .maybe), entry("3", .unknown),
+            entry("4", nil), entry("5", .notVegan), entry("6", .notVegan, .error),
+            entry("7", nil, .loading)
+        ]
+        XCTAssertEqual(entries.filter(\.needsReview).map(\.barcode), ["2", "3", "4"])
+        XCTAssertEqual(entries.filter(\.needsAlternatives).map(\.barcode), ["5"])
+    }
+
     func testCountsOnlyCompletedEntriesByVerdict() {
         let summary = summarizeChainScan([
             entry("1", .vegan),
