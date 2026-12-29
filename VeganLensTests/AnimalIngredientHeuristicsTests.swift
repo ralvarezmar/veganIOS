@@ -69,4 +69,20 @@ final class AnimalIngredientHeuristicsTests: XCTestCase {
         XCTAssertTrue(containsAnimalIngredient("aroma de mantequilla y gelatina"))
         XCTAssertFalse(containsAnimalIngredient("mantequilla de cacahuete"))
     }
+
+    func testMeatNamedFlavourIsDoubtfulButMeatWithFlavourIsAnimal() {
+        for segment in [
+            "condimento preparado sabor a ternera",
+            "aroma artificial de ternera",
+            "beef flavouring",
+            "aroma natural de pollo"
+        ] {
+            XCTAssertTrue(containsDoubtfulFlavourIngredient(segment), segment)
+            XCTAssertFalse(containsAnimalIngredient(segment), segment)
+        }
+        for segment in ["carne de pollo con sabor a barbacoa", "gelatina sabor fresa", "pollo"] {
+            XCTAssertFalse(containsDoubtfulFlavourIngredient(segment), segment)
+            XCTAssertTrue(containsAnimalIngredient(segment), segment)
+        }
+    }
 }
