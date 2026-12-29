@@ -67,7 +67,7 @@
 "settings_allergens_section" = "Allergènes et alertes";
 "allergen_summary_watching" = "Surveillés : %@";
 "allergen_summary_none" = "Aucun sélectionné";
-"allergen_profile_message" = "Activez les allergènes à surveiller pour les mettre automatiquement en évidence dans chaque résultat.";
+"allergen_profile_message" = "Nous vous prévenons si un produit en contient.";
 "allergen_profile_catalog_title" = "Allergènes courants";
 "strict_mode_title" = "Alerter aussi pour les traces";
 "strict_mode_description" = "Avertit également en cas de traces ou de correspondances associées.";

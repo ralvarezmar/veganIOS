@@ -67,7 +67,7 @@
 "settings_allergens_section" = "Alergénios e alertas";
 "allergen_summary_watching" = "A vigiar: %@";
 "allergen_summary_none" = "Nenhum selecionado";
-"allergen_profile_message" = "Ative os alergénios que pretende vigiar para os realçar automaticamente em cada resultado.";
+"allergen_profile_message" = "Avisamos se um produto os contiver.";
 "allergen_profile_catalog_title" = "Alergénios comuns";
 "strict_mode_title" = "Avisar também sobre vestígios";
 "strict_mode_description" = "Avise também quando houver vestígios ou possíveis correspondências relacionadas.";

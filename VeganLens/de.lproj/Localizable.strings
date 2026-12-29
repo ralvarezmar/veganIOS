@@ -67,7 +67,7 @@
 "settings_allergens_section" = "Allergene und Warnungen";
 "allergen_summary_watching" = "Überwacht: %@";
 "allergen_summary_none" = "Keine ausgewählt";
-"allergen_profile_message" = "Aktiviere die Allergene, die du beobachten möchtest; sie werden automatisch in jedem Ergebnis hervorgehoben.";
+"allergen_profile_message" = "Wir warnen dich, wenn ein Produkt sie enthält.";
 "allergen_profile_catalog_title" = "Häufige Allergene";
 "strict_mode_title" = "Auch bei Spuren warnen";
 "strict_mode_description" = "Warne auch bei Spuren oder verwandten Treffern.";
