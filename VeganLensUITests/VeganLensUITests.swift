@@ -35,6 +35,9 @@ final class VeganLensUITests: XCTestCase {
         XCTAssertTrue(elements["settings-alternatives-toggle"].exists)
         app.navigationBars.buttons.firstMatch.tap()
         let appearance = elements["settings-appearance-row"]
+        for _ in 0..<4 where !(appearance.exists && appearance.isHittable) {
+            app.swipeUp()
+        }
         XCTAssertTrue(appearance.waitForExistence(timeout: 5))
         appearance.tap()
         XCTAssertTrue(elements["settings-theme-picker"].waitForExistence(timeout: 5))
