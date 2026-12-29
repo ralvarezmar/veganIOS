@@ -10,6 +10,8 @@ versión para que App Store Connect pueda ofrecer notas en los dos idiomas.
 
 ## [Sin publicar]
 
+## [2.0.12 (97)] - 2026-12-29
+
 ### Añadido
 - Ajustes permite elegir el tema del sistema, claro u oscuro, previsualizar los cambios de accesibilidad y alternar entre una ficha de producto simple y otra detallada. También puedes activar el escaneo continuo y desactivar la búsqueda de alternativas.
 - Los recordatorios de B12 y vitamina D muestran la próxima notificación programada, permiten probar los avisos y ofrecen acceso a los permisos de iOS si están desactivados.

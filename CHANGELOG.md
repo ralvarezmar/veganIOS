@@ -8,6 +8,8 @@ version so that App Store Connect can provide notes in both languages.
 
 ## [Unreleased]
 
+## [2.0.12 (97)] - 2026-12-29
+
 ### Added
 - Settings lets you choose the system, light or dark theme, preview accessibility changes and switch between simple and detailed product views. You can also enable continuous scanning and turn off alternative searches.
 - B12 and vitamin D reminders show the next scheduled notification, let you test alerts and link to iOS notification permissions when disabled.
