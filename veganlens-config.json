@@ -2,7 +2,7 @@
   "__comment": "Files synced from ralvarezmar/veganlens-config. Do not edit them here; scripts/check_shared_config.py fails in CI if they differ.",
   "source": "ralvarezmar/veganlens-config",
   "version": 1,
-  "commit": null,
+  "commit": "0d298c0e90a3b8eda922985fc2732d658c41f90c",
   "files": [
     {
       "source": "data/lexicons.json",
